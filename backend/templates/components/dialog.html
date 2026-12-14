@@ -1,0 +1,11 @@
+<dialog id="{{ id|default:'app-dialog' }}" class="app-dialog">
+  <div class="dialog-header">
+    <h3 class="dialog-title" id="{{ id|default:'app-dialog' }}-title">{{ title|default:"Details" }}</h3>
+    <button type="button" class="btn btn-secondary" onclick="document.getElementById('{{ id|default:'app-dialog' }}').close()">
+      Close
+    </button>
+  </div>
+  <div class="dialog-body" id="{{ id|default:'app-dialog' }}-body">
+    {{ body|default:"" }}
+  </div>
+</dialog>

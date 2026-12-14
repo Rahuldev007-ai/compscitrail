@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Curriculum — CompSciTrail{% endblock %}
+
+{% block content %}
+<section>
+  <h1>Curriculum Tracks</h1>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Track</th>
+          <th>Slug</th>
+          <th>Description</th>
+          <th>Topics</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for track in tracks %}
+        <tr>
+          <td>{{ track.title }}</td>
+          <td><code>{{ track.slug }}</code></td>
+          <td>{{ track.description|default:"—" }}</td>
+          <td>{{ track.topics.count }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="empty-cell">No curriculum tracks yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

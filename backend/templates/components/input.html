@@ -1,0 +1,17 @@
+<div class="form-field">
+  {% if label %}
+  <label for="{{ id|default:name }}" class="form-label">{{ label }}</label>
+  {% endif %}
+  <input
+    id="{{ id|default:name }}"
+    name="{{ name }}"
+    type="{{ type|default:'text' }}"
+    value="{{ value|default:'' }}"
+    placeholder="{{ placeholder|default:'' }}"
+    class="form-input {% if error %}is-error{% endif %}"
+    {% if required %}required{% endif %}
+  />
+  {% if error %}
+  <span class="form-error">{{ error }}</span>
+  {% endif %}
+</div>

@@ -1,0 +1,14 @@
+<div class="table-wrapper">
+  <table class="data-table" {% if id %}id="{{ id }}"{% endif %}>
+    <thead>
+      <tr>
+        {% for col in columns %}
+        <th>{{ col }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {{ body_html|safe }}
+    </tbody>
+  </table>
+</div>

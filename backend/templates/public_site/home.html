@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Public Site — CompSciTrail{% endblock %}
+
+{% block content %}
+<section>
+  <h1>CompSciTrail — Computing Science Toolkit</h1>
+  <p class="muted">Public Website &amp; Curriculum Portal (Django + DRF + PostgreSQL).</p>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Announcement</th>
+          <th>Summary</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in announcements %}
+        <tr>
+          <td>{{ item.title }}</td>
+          <td>{{ item.summary|default:"—" }}</td>
+          <td>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="openAnnouncementDialog('{{ item.title|escapejs }}', '{{ item.summary|default:'No summary provided.'|escapejs }}')"
+            >
+              View
+            </button>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3" class="empty-cell">No public announcements yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "components/dialog.html" with id="announcement-dialog" title="Announcement" %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function openAnnouncementDialog(title, summary) {
+    const dlg = document.getElementById("announcement-dialog");
+    document.getElementById("announcement-dialog-title").textContent = title;
+    document.getElementById("announcement-dialog-body").textContent = summary;
+    dlg.showModal();
+  }
+</script>
+{% endblock %}
