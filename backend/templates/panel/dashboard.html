@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}User Panel — CompSciTrail{% endblock %}
+
+{% block content %}
+<section>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <div>
+      <h1>User Panel</h1>
+      <p class="muted">Manage your CompSciTrail account and track progress.</p>
+    </div>
+    <a href="{% url 'panel_profile' %}" class="btn btn-primary">Edit Profile</a>
+  </div>
+
+  <div id="panel-auth-warning" class="hidden" style="margin-bottom: 1rem;">
+    <p class="form-error">
+      You are not signed in. <a href="{% url 'login' %}">Sign in</a> to load your profile.
+    </p>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Field</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody id="panel-account-rows">
+        <tr>
+          <td colspan="2" class="empty-cell">Loading account details...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {% include "components/dialog.html" with id="panel-dialog" title="Account Status" %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", async function () {
+    const tbody = document.getElementById("panel-account-rows");
+    const warning = document.getElementById("panel-auth-warning");
+
+    if (!AuthHelper.isAuthenticated()) {
+      warning.classList.remove("hidden");
+      tbody.innerHTML = '<tr><td colspan="2" class="empty-cell">Sign in required.</td></tr>';
+      return;
+    }
+
+    try {
+      const me = await ApiHelper.get("/api/accounts/me/");
+      tbody.innerHTML = `
+        <tr><td>Username</td><td>${me.username || "—"}</td></tr>
+        <tr><td>Email</td><td>${me.email || "—"}</td></tr>
+        <tr><td>Display Name</td><td>${me.display_name || "—"}</td></tr>
+        <tr><td>Role</td><td>${me.role || "student"}</td></tr>
+        <tr><td>Bio</td><td>${me.bio || "—"}</td></tr>
+      `;
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="2" class="form-error">${err.message}</td></tr>`;
+    }
+  });
+</script>
+{% endblock %}
