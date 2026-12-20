@@ -27,7 +27,11 @@
       const username = document.getElementById("login-username").value;
       const password = document.getElementById("login-password").value;
       await AuthHelper.login(username, password);
-      window.location.href = "{% url 'home' %}";
+      const nextParam = new URLSearchParams(window.location.search).get("next");
+      const safeNext = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
+        ? nextParam
+        : "{% url 'home' %}";
+      window.location.href = safeNext;
     } catch (err) {
       errorEl.textContent = err.message;
       errorEl.classList.remove("hidden");
