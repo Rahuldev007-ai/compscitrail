@@ -19,13 +19,15 @@ compscitrail/
     │   ├── core/           # Shared contracts (TimeStampedModel, pagination, permissions)
     │   ├── public_site/    # Public website views & API (/ , /login/, /api/public/)
     │   ├── curriculum/     # Curriculum views & API (/curriculum/, /api/curriculum/)
-    │   └── accounts/       # User Panel views & API (/panel/, /panel/profile/, /api/accounts/)
+    │   ├── accounts/       # User Panel views & API (/panel/, /panel/profile/, /api/accounts/)
+    │   └── web_admin/      # Web Admin views & API (/web-admin/, /web-admin/users/, /api/web-admin/)
     ├── templates/
     │   ├── base.html
     │   ├── components/     # header.html, footer.html, button.html, input.html, table.html, dialog.html
     │   ├── public_site/    # home.html, login.html
     │   ├── curriculum/     # tracks.html
-    │   └── panel/          # dashboard.html, profile.html
+    │   ├── panel/          # dashboard.html, profile.html
+    │   └── web_admin/      # dashboard.html, users.html
     └── static/
         ├── css/main.css
         └── js/             # auth.js, api.js (API/JWT/login helpers)

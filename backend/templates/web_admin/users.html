@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Users — Web Admin — CompSciTrail{% endblock %}
+
+{% block content %}
+<section>
+  <div class="page-header-row">
+    <div>
+      <h1>User Directory</h1>
+      <p class="muted">Registered accounts visible to staff.</p>
+    </div>
+    <a href="{% url 'web_admin_dashboard' %}" class="btn btn-secondary">Back to Web Admin</a>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Staff</th>
+          <th>Active</th>
+        </tr>
+      </thead>
+      <tbody id="admin-users-rows">
+        <tr>
+          <td colspan="5" class="empty-cell">Loading users...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", async function () {
+    const tbody = document.getElementById("admin-users-rows");
+    if (!AuthHelper.isAuthenticated()) {
+      window.location.href = "{% url 'login' %}?next=/web-admin/users/";
+      return;
+    }
+
+    try {
+      const data = await ApiHelper.get("/api/web-admin/users/");
+      const users = data.results || [];
+      if (!users.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">No users found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = users
+        .map(
+          (u) => `
+          <tr>
+            <td>${u.id}</td>
+            <td>${u.username}</td>
+            <td>${u.email || "—"}</td>
+            <td>${u.is_staff ? "Yes" : "No"}</td>
+            <td>${u.is_active ? "Yes" : "No"}</td>
+          </tr>`
+        )
+        .join("");
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="5" class="form-error">${err.message}</td></tr>`;
+    }
+  });
+</script>
+{% endblock %}
