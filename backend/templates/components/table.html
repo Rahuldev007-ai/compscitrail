@@ -1,5 +1,5 @@
 <div class="table-wrapper">
-  <table class="data-table" {% if id %}id="{{ id }}"{% endif %}>
+  <table class="data-table {% if responsive %}data-table--responsive{% endif %}" {% if id %}id="{{ id }}"{% endif %}>
     <thead>
       <tr>
         {% for col in columns %}
@@ -7,7 +7,7 @@
         {% endfor %}
       </tr>
     </thead>
-    <tbody>
+    <tbody {% if tbody_id %}id="{{ tbody_id }}"{% endif %}>
       {{ body_html|safe }}
     </tbody>
   </table>

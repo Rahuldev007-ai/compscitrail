@@ -1,0 +1,139 @@
+{% extends "web_admin/base_admin.html" %}
+
+{% block title %}Analytics — Web Admin — CompSciTrail{% endblock %}
+
+{% block admin_content %}
+<div class="section-head section-head--row">
+  <div>
+    <span class="eyebrow">Deep Insights</span>
+    <h1>Platform <span class="em">analytics</span></h1>
+  </div>
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <select id="analytics-range" class="form-input" style="width:auto;" onchange="AnalyticsPage.load()">
+      <option value="today">Today</option>
+      <option value="7d" selected>Last 7 Days</option>
+      <option value="30d">Last 30 Days</option>
+      <option value="12m">Last 12 Months</option>
+    </select>
+    <button type="button" class="btn btn-secondary btn--sm" onclick="AnalyticsPage.exportCsv()">Export CSV</button>
+  </div>
+</div>
+
+<div class="tab-bar" role="tablist">
+  <button type="button" class="tab-btn is-active" data-tab="traffic" onclick="AnalyticsPage.switchTab('traffic', this)">Traffic</button>
+  <button type="button" class="tab-btn" data-tab="audience" onclick="AnalyticsPage.switchTab('audience', this)">Audience</button>
+  <button type="button" class="tab-btn" data-tab="content" onclick="AnalyticsPage.switchTab('content', this)">Content</button>
+  <button type="button" class="tab-btn" data-tab="learning" onclick="AnalyticsPage.switchTab('learning', this)">Learning</button>
+</div>
+
+<div id="tab-traffic" class="tab-panel" style="margin-top:1.5rem;">
+  <div class="card" style="margin-bottom:1.25rem;">
+    <h3 style="margin-bottom:1rem;">Views &amp; Unique Visitors</h3>
+    <div class="chart-box"><canvas id="ana-traffic-chart"></canvas></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Top Referrers</h3>
+    <div id="ana-referrers"></div>
+  </div>
+</div>
+
+<div id="tab-audience" class="tab-panel hidden" style="margin-top:1.5rem;">
+  <div class="admin-grid-2-1">
+    <div class="card">
+      <h3 style="margin-bottom:1rem;">Browsers</h3>
+      <div class="chart-box"><canvas id="ana-browsers-chart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:1rem;">Devices</h3>
+      <div class="chart-box"><canvas id="ana-devices-chart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-content" class="tab-panel hidden" style="margin-top:1.5rem;">
+  <div class="admin-grid-2-1">
+    <div class="card">
+      <h3 style="margin-bottom:1rem;">Conversion Funnel</h3>
+      <div class="chart-box"><canvas id="ana-funnel-chart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:1rem;">Library Totals</h3>
+      <div id="ana-content-counts"></div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-learning" class="tab-panel hidden" style="margin-top:1.5rem;">
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Topics per Track</h3>
+    <div class="chart-box"><canvas id="ana-learning-chart"></canvas></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+  const AnalyticsPage = (function () {
+    let latestSeries = [];
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("is-active"); });
+      btn.classList.add("is-active");
+      document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.add("hidden"); });
+      document.getElementById("tab-" + name).classList.remove("hidden");
+    }
+
+    async function load() {
+      const range = document.getElementById("analytics-range").value;
+      const [traffic, audience, content, learning] = await Promise.all([
+        AdminApi.getTraffic(range),
+        AdminApi.getAudience(),
+        AdminApi.getContentStats(),
+        AdminApi.getLearningStats(),
+      ]);
+
+      latestSeries = traffic.series || [];
+      AdminCharts.renderTrafficChart("ana-traffic-chart", latestSeries);
+
+      document.getElementById("ana-referrers").innerHTML = (traffic.referrers || []).map(function (r) {
+        return `<div class="live-feed-item"><span>${UIHelper.escapeHtml(r.referrer)}</span><strong>${r.count}</strong></div>`;
+      }).join("") || '<p class="muted">No external referrers recorded yet.</p>';
+
+      const browsers = audience.browsers || [];
+      AdminCharts.renderBar("ana-browsers-chart", browsers.map(function (b) { return b.browser; }), browsers.map(function (b) { return b.count; }), false);
+
+      const devices = audience.devices || [];
+      AdminCharts.renderDoughnut("ana-devices-chart", devices.map(function (d) { return d.device_type; }), devices.map(function (d) { return d.count; }));
+
+      const funnel = content.funnel || {};
+      AdminCharts.renderBar("ana-funnel-chart", ["Home", "Curriculum", "Guides", "Panel"], [funnel.home || 0, funnel.curriculum || 0, funnel.guides || 0, funnel.panel || 0], false);
+
+      const c = content.counts || {};
+      document.getElementById("ana-content-counts").innerHTML = `
+        <div class="live-feed-item"><span>Guides</span><strong>${c.guides || 0}</strong></div>
+        <div class="live-feed-item"><span>Resources</span><strong>${c.resources || 0}</strong></div>
+        <div class="live-feed-item"><span>FAQs</span><strong>${c.faqs || 0}</strong></div>
+        <div class="live-feed-item"><span>Announcements</span><strong>${c.announcements || 0}</strong></div>
+      `;
+
+      const tracks = learning.tracks || [];
+      AdminCharts.renderBar("ana-learning-chart", tracks.map(function (t) { return t.title; }), tracks.map(function (t) { return t.topics; }), true);
+    }
+
+    function exportCsv() {
+      const rows = ["Label,Views,Visitors"].concat(
+        latestSeries.map(function (s) { return `"${s.label}",${s.views},${s.visitors}`; })
+      );
+      const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "traffic_analytics.csv";
+      a.click();
+    }
+
+    return { init: load, load, switchTab, exportCsv };
+  })();
+
+  document.addEventListener("DOMContentLoaded", AnalyticsPage.init);
+</script>
+{% endblock %}

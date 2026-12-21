@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}{{ guide.title }} — CompSciTrail{% endblock %}
+{% block meta_description %}{{ guide.excerpt }}{% endblock %}
+{% block og_title %}{{ guide.title }} — CompSciTrail{% endblock %}
+{% block og_description %}{{ guide.excerpt }}{% endblock %}
+
+{% block content %}
+<div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+
+<section class="section">
+  <div class="container">
+    {% include "components/breadcrumb.html" with parent_label="Guides" parent_url="/guides/" current=guide.title %}
+
+    <div class="guide-layout">
+      <aside class="guide-toc" aria-label="Table of contents">
+        <span class="eyebrow">On This Page</span>
+        <ul id="guide-toc-list" class="toc-links"></ul>
+      </aside>
+
+      <article id="guide-article" class="guide-body">
+        <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem;">
+          {% if guide.category %}<span class="badge badge--accent">{{ guide.category.name }}</span>{% endif %}
+          <span class="muted" style="font-size: 12px;">{{ guide.reading_time }} min read &middot; {{ guide.published_at|date:"M d, Y" }}</span>
+        </div>
+
+        <h1>{{ guide.title }}</h1>
+        <p class="muted" style="font-size: 1.1rem; margin-bottom: 2rem;">{{ guide.excerpt }}</p>
+
+        <div class="guide-content">
+          {{ guide.body|safe }}
+        </div>
+      </article>
+    </div>
+
+    {% if related_guides %}
+    <div style="margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--line);">
+      <span class="eyebrow">Keep Reading</span>
+      <h2>Related <span class="em">guides</span></h2>
+      <div class="tracks-grid" style="margin-top: 1.5rem;">
+        {% for item in related_guides %}
+        <article class="card card--interactive">
+          <span class="eyebrow">{{ item.reading_time }} min read</span>
+          <h3><a href="{% url 'guide_detail' slug=item.slug %}">{{ item.title }}</a></h3>
+          <p class="muted" style="font-size: 0.9rem;">{{ item.excerpt }}</p>
+          <a href="{% url 'guide_detail' slug=item.slug %}" class="btn btn-text-link">Read article</a>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    PagesHelper.initGuideReader();
+  });
+</script>
+{% endblock %}

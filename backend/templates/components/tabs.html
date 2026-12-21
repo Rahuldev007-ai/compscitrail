@@ -1,0 +1,13 @@
+<div class="tab-bar" role="tablist" aria-label="{{ aria_label|default:'Tabs' }}">
+  {% for tab in tabs %}
+  <button
+    type="button"
+    role="tab"
+    class="tab-btn {% if forloop.first %}is-active{% endif %}"
+    aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+    data-tab="{{ tab.key }}"
+  >
+    {{ tab.label }}
+  </button>
+  {% endfor %}
+</div>

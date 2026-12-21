@@ -1,0 +1,22 @@
+<div class="form-field">
+  {% if label %}
+  <label for="{{ id }}" class="form-label">{{ label }}</label>
+  {% endif %}
+  <select
+    id="{{ id }}"
+    name="{{ name|default:id }}"
+    class="sr-only"
+    data-custom-select
+    {% if searchable %}data-searchable="true"{% endif %}
+    data-placeholder="{{ placeholder|default:'Select an option' }}"
+    {% if disabled %}disabled{% endif %}
+  >
+    {% if placeholder %}
+    <option value="">{{ placeholder }}</option>
+    {% endif %}
+    {% for val, text in options %}
+    <option value="{{ val }}">{{ text }}</option>
+    {% endfor %}
+  </select>
+  <span id="err-{{ name|default:id }}" class="form-error field-err hidden" aria-live="polite"></span>
+</div>

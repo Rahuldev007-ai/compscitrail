@@ -1,0 +1,80 @@
+{% extends "web_admin/base_admin.html" %}
+{% load static %}
+
+{% block title %}Curriculum Manager — Web Admin — CompSciTrail{% endblock %}
+
+{% block admin_content %}
+<div class="section-head section-head--row">
+  <div>
+    <span class="eyebrow">Learning Paths</span>
+    <h1>Manage <span class="em">curriculum</span></h1>
+  </div>
+  <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+    <a href="{% url 'curriculum' %}" target="_blank" class="btn btn-secondary btn--sm">View on site</a>
+    <a href="/api/web-admin/curriculum/topics/export_csv/" class="btn btn-secondary btn--sm">Export CSV</a>
+    <button type="button" class="btn btn-secondary btn--sm" onclick="CurriculumAdmin.openImportModal()">Import CSV</button>
+    <button type="button" class="btn btn-primary btn--sm" onclick="CurriculumAdmin.openTrackModal(null)">New Track</button>
+  </div>
+</div>
+
+<!-- Top Stats Row -->
+<div class="stats-grid stats-grid--4" style="margin-bottom:1.5rem;">
+  <div class="card"><span class="eyebrow">Tracks</span><div id="cur-stat-tracks" class="stat-value">0</div></div>
+  <div class="card"><span class="eyebrow">Topics</span><div id="cur-stat-topics" class="stat-value">0</div></div>
+  <div class="card"><span class="eyebrow">Published Tracks</span><div id="cur-stat-published" class="stat-value">0</div></div>
+  <div class="card"><span class="eyebrow">Draft Tracks</span><div id="cur-stat-drafts" class="stat-value">0</div></div>
+</div>
+
+<!-- Two-Column Split: Left Tracks, Right Topics -->
+<div class="curriculum-split">
+  <div>
+    <h2 style="margin-bottom:1rem;">Tracks <span class="em">order</span></h2>
+    <div id="tracks-list"></div>
+  </div>
+
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h2 style="margin:0;">Selected track <span class="em">topics</span></h2>
+      <button type="button" class="btn btn-primary btn--sm" onclick="CurriculumAdmin.openTopicModal(null)">Add Topic</button>
+    </div>
+
+    <div id="topic-bulk-bar" class="bulk-bar hidden">
+      <span id="topic-bulk-count">0 selected</span>
+      <div style="display:flex;gap:0.5rem;">
+        <button type="button" class="btn btn-secondary btn--sm" style="color:#F7F6F4;border-color:rgba(247,246,244,.3);" onclick="CurriculumAdmin.bulkTopics('publish')">Publish</button>
+        <button type="button" class="btn btn-secondary btn--sm" style="color:#F7F6F4;border-color:rgba(247,246,244,.3);" onclick="CurriculumAdmin.bulkTopics('unpublish')">Unpublish</button>
+        <button type="button" class="btn btn-primary btn--sm" style="background:var(--danger);border-color:var(--danger);" onclick="CurriculumAdmin.bulkTopics('delete')">Delete</button>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="data-table data-table--responsive">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Order</th>
+            <th>Topic</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="topics-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<dialog id="curriculum-dialog" class="app-dialog" style="max-width:680px;" aria-modal="true">
+  <div class="dialog-header">
+    <h3 id="curriculum-dialog-title" class="dialog-title">Curriculum</h3>
+    <button type="button" class="dialog-close" aria-label="Close" onclick="document.getElementById('curriculum-dialog').close()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div id="curriculum-dialog-body"></div>
+</dialog>
+{% endblock %}
+
+{% block admin_js %}
+<script src="{% static 'js/curriculum-admin.js' %}?v=20261221h"></script>
+{% endblock %}

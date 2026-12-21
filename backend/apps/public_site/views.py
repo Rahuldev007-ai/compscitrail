@@ -8,7 +8,7 @@ from .serializers import AnnouncementSerializer
 
 def home_page_view(request):
     """Render the public website landing page."""
-    announcements = Announcement.objects.filter(is_published=True)
+    announcements = Announcement.objects.filter(is_published=True, is_active=True, is_deleted=False)
     return render(
         request,
         "public_site/home.html",
@@ -24,6 +24,6 @@ def login_page_view(request):
 class AnnouncementViewSet(viewsets.ModelViewSet):
     """Public announcements endpoint."""
 
-    queryset = Announcement.objects.filter(is_published=True)
+    queryset = Announcement.objects.filter(is_published=True, is_active=True, is_deleted=False)
     serializer_class = AnnouncementSerializer
     permission_classes = (IsAdminOrReadOnly,)

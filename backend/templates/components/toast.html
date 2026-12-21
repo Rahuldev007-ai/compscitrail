@@ -1,0 +1,10 @@
+<div id="toast-container" class="toast-container" role="region" aria-label="Notifications"></div>
+{% if messages %}
+<script id="django-messages-json" type="application/json">
+[
+  {% for message in messages %}
+  {"tags": "{{ message.tags|escapejs }}", "message": "{{ message|escapejs }}"}{% if not forloop.last %},{% endif %}
+  {% endfor %}
+]
+</script>
+{% endif %}

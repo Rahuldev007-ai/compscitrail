@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Announcements — CompSciTrail{% endblock %}
+{% block meta_description %}Changelog and announcements archive for CompSciTrail.{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 860px;">
+    {% include "components/breadcrumb.html" with current="Announcements" %}
+
+    <div class="section-head">
+      <span class="eyebrow">Changelog</span>
+      <h1>What's <span class="em">new</span></h1>
+      <p class="muted">Platform releases, curriculum additions, and improvements.</p>
+    </div>
+
+    <div id="changelog-feed" class="changelog-feed" aria-live="polite">
+      <div class="card"><div class="skeleton" style="width: 60%;"></div></div>
+    </div>
+
+    <div id="changelog-more-wrap" class="hidden" style="margin-top: 2rem; text-align: center;">
+      <button type="button" id="changelog-load-more" class="btn btn-secondary btn--md">Load more</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    PagesHelper.initChangelogFeed();
+  });
+</script>
+{% endblock %}

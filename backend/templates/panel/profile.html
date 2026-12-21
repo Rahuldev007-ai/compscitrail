@@ -1,63 +1,480 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Profile — User Panel — CompSciTrail{% endblock %}
+{% block title %}Your Profile — Learning Panel — CompSciTrail{% endblock %}
+{% block meta_description %}Manage your CompSciTrail profile photo, personal details, skills, links, and account security.{% endblock %}
 
 {% block content %}
-<section class="auth-card">
-  <h1>Edit Profile</h1>
-  <form id="panel-profile-form">
-    {% include "components/input.html" with label="Display Name" name="display_name" id="profile-display-name" %}
-    <div class="form-field">
-      <label for="profile-bio" class="form-label">Bio</label>
-      <textarea id="profile-bio" name="bio" rows="4" class="form-input"></textarea>
+<section class="section">
+  <div class="container">
+    {% include "components/breadcrumb.html" with parent_label="Learning Panel" parent_url="/panel/" current="Profile" %}
+
+    <div class="section-head section-head--row" style="margin-bottom: 1.5rem;">
+      <h1>Your <span class="em">profile</span></h1>
+      <button type="button" class="btn btn-secondary btn--sm" onclick="ProfilePage.copyProfileLink()">Copy profile link</button>
     </div>
-    <p id="profile-status" class="muted hidden"></p>
-    <p id="profile-error" class="form-error hidden"></p>
-    <div style="display: flex; gap: 0.5rem;">
-      {% include "components/button.html" with label="Save Changes" type="submit" variant="primary" id="profile-save-btn" %}
-      <a href="{% url 'panel_dashboard' %}" class="btn btn-secondary">Back to Panel</a>
+
+    {% if debug %}
+    <div id="toast-demo-card" class="card hidden" style="margin-bottom: 1.5rem;">
+      <span class="eyebrow">Dev Only — Toast Demo</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        <button type="button" class="btn btn-primary btn--sm" onclick="toast.success('Profile updated successfully')">Success (3s)</button>
+        <button type="button" class="btn btn-secondary btn--sm" onclick="toast.info('Custom skill added')">Info (4s)</button>
+        <button type="button" class="btn btn-secondary btn--sm" onclick="toast.warning('Skills limit reached')">Warning (5s)</button>
+        <button type="button" class="btn btn-secondary btn--sm" onclick="toast.error('Upload failed', { actionLabel: 'Retry', onAction: () => toast.info('Retrying...') })">Error + Action (7s)</button>
+        <button type="button" class="btn btn-secondary btn--sm" onclick="const h = toast.loading('Uploading photo...'); setTimeout(() => h.success('Photo updated'), 1500);">Loading -&gt; Success</button>
+      </div>
     </div>
-  </form>
+    {% endif %}
+
+    <!-- Skeleton while loading -->
+    <div id="profile-skeleton" class="card">
+      <div class="skeleton" style="height: 120px; margin-bottom: 1.5rem;"></div>
+      <div class="skeleton" style="width: 45%; margin-bottom: 0.75rem;"></div>
+      <div class="skeleton" style="width: 70%;"></div>
+    </div>
+
+    <div id="profile-loaded" class="hidden">
+      <!-- Top Banner Card -->
+      <div class="card profile-banner-card" style="padding: 0; overflow: hidden; margin-bottom: 2rem;">
+        <div class="profile-banner-band" aria-hidden="true"></div>
+        <div class="profile-banner-body">
+          <div class="profile-avatar-wrap">
+            <button
+              type="button"
+              class="profile-avatar-btn"
+              aria-label="Change profile photo"
+              onclick="document.getElementById('avatar-dialog').showModal()"
+            >
+              <img id="profile-avatar-img" src="" alt="Profile photo" class="profile-avatar-img hidden" />
+              <span id="profile-avatar-initials" class="profile-avatar-initials">CS</span>
+              <span class="profile-avatar-overlay">Change photo</span>
+            </button>
+          </div>
+
+          <div class="profile-banner-meta">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
+              <h2 id="banner-name" style="margin: 0;">Learner</h2>
+              <span id="banner-role" class="badge badge--accent">learner</span>
+            </div>
+            <p class="muted" style="margin: 0.2rem 0;">
+              <span id="banner-username">@learner</span> &middot; <span id="banner-joined"></span>
+            </p>
+            <p id="banner-headline" class="muted" style="margin: 0.35rem 0 0;"></p>
+          </div>
+
+          <div class="profile-completion-box">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;">
+              <span>Profile completion</span>
+              <strong id="completion-pct">0%</strong>
+            </div>
+            <div class="completion-bar">
+              <div id="completion-bar-fill" class="completion-bar__fill"></div>
+            </div>
+            <div id="completion-missing" class="chip-row" style="margin: 0.65rem 0 0;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Layout -->
+      <div class="profile-shell">
+        <aside class="profile-nav-col" aria-label="Profile sections">
+          <nav class="profile-sec-nav">
+            <button type="button" class="sidebar-filter-btn is-active" onclick="ProfilePage.scrollToSection('personal')">Personal</button>
+            <button type="button" class="sidebar-filter-btn" onclick="ProfilePage.scrollToSection('location')">Location</button>
+            <button type="button" class="sidebar-filter-btn" onclick="ProfilePage.scrollToSection('education')">Education</button>
+            <button type="button" class="sidebar-filter-btn" onclick="ProfilePage.scrollToSection('skills')">Skills &amp; Interests</button>
+            <button type="button" class="sidebar-filter-btn" onclick="ProfilePage.scrollToSection('links')">Links</button>
+            <button type="button" class="sidebar-filter-btn" onclick="ProfilePage.scrollToSection('account')">Account</button>
+            <button type="button" class="sidebar-filter-btn" onclick="ProfilePage.scrollToSection('danger')">Danger Zone</button>
+          </nav>
+
+          <div class="card" style="margin-top: 1.25rem; background: var(--surface-alt);">
+            <span class="eyebrow">Public Preview</span>
+            <h3 id="prev-name" style="margin-bottom: 0.25rem;">Learner</h3>
+            <p id="prev-headline" class="muted" style="font-size: 0.88rem; margin-bottom: 0.5rem;"></p>
+            <p id="prev-location" class="muted" style="font-size: 0.82rem; margin-bottom: 0.75rem;"></p>
+            <p id="prev-bio" style="font-size: 0.9rem; margin-bottom: 0.9rem;"></p>
+            <div id="prev-skills" style="display: flex; flex-wrap: wrap; gap: 0.35rem;"></div>
+          </div>
+        </aside>
+
+        <div class="profile-forms-col">
+          <!-- 1. Personal -->
+          <section id="sec-personal" class="card profile-section">
+            <h2>Personal <span class="em">details</span></h2>
+            <div class="profile-grid">
+              <div class="form-field">
+                <label for="f-display_name" class="form-label">Full name</label>
+                <input id="f-display_name" class="form-input" maxlength="150" />
+                <span id="err-display_name" class="form-error field-err hidden" aria-live="polite"></span>
+              </div>
+              <div class="form-field">
+                <label for="f-headline" class="form-label">Headline</label>
+                <input id="f-headline" class="form-input" maxlength="120" placeholder="e.g. CS Student & Python Enthusiast" />
+                <span id="err-headline" class="form-error field-err hidden" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <div class="form-label-row">
+                <label for="f-bio" class="form-label">Bio</label>
+                <span class="muted" style="font-size: 12px;"><span id="bio-count">0</span>/500</span>
+              </div>
+              <textarea id="f-bio" rows="4" maxlength="500" class="form-input"></textarea>
+              <span id="err-bio" class="form-error field-err hidden" aria-live="polite"></span>
+            </div>
+
+            <!-- 3-part Date of Birth Picker -->
+            <div class="form-field">
+              <span class="form-label">Date of birth</span>
+              <input id="f-date_of_birth" type="hidden" />
+              <div class="dob-grid">
+                <select id="dob-day" class="form-input" aria-label="Birth day"></select>
+                <select id="dob-month" class="form-input" aria-label="Birth month"></select>
+                <select id="dob-year" class="form-input" aria-label="Birth year"></select>
+              </div>
+              <span id="err-date_of_birth" class="form-error field-err hidden" aria-live="polite"></span>
+            </div>
+
+            <!-- Segmented Control for Gender -->
+            <div class="form-field">
+              <span class="form-label">Gender</span>
+              <input id="f-gender" type="hidden" />
+              <div id="gender-segmented" class="seg-group" role="group" aria-label="Gender">
+                <button type="button" class="seg-btn" data-value="male">Male</button>
+                <button type="button" class="seg-btn" data-value="female">Female</button>
+                <button type="button" class="seg-btn" data-value="other">Other</button>
+                <button type="button" class="seg-btn" data-value="">Prefer not to say</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="f-phone" class="form-label">Phone</label>
+              <input id="f-phone" class="form-input" maxlength="20" placeholder="+1 555 0100" />
+            </div>
+          </section>
+
+          <!-- 2. Location (Searchable Selects) -->
+          <section id="sec-location" class="card profile-section">
+            <h2>Location</h2>
+            <div class="profile-grid">
+              <div class="form-field">
+                <label for="f-city" class="form-label">City</label>
+                <select id="f-city" class="sr-only" data-custom-select data-searchable="true" data-placeholder="Select city">
+                  <option value="">Select city</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="f-country" class="form-label">Country</label>
+                <select id="f-country" class="sr-only" data-custom-select data-searchable="true" data-placeholder="Select country">
+                  <option value="">Select country</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Education (Segmented + Searchable Institution) -->
+          <section id="sec-education" class="card profile-section">
+            <h2>Education</h2>
+            <div class="form-field">
+              <span class="form-label">Education level</span>
+              <input id="f-education_level" type="hidden" />
+              <div id="edu-segmented" class="seg-group" role="group" aria-label="Education level">
+                <button type="button" class="seg-btn" data-value="school">School</button>
+                <button type="button" class="seg-btn" data-value="diploma">Diploma</button>
+                <button type="button" class="seg-btn" data-value="bachelor">Bachelor</button>
+                <button type="button" class="seg-btn" data-value="master">Master</button>
+                <button type="button" class="seg-btn" data-value="other">Other</button>
+              </div>
+            </div>
+            <div class="profile-grid">
+              <div class="form-field">
+                <label for="f-institution" class="form-label">Institution</label>
+                <select id="f-institution" class="sr-only" data-custom-select data-searchable="true" data-placeholder="Select institution">
+                  <option value="">Select institution</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="f-field_of_study" class="form-label">Field of study</label>
+                <input id="f-field_of_study" class="form-input" maxlength="150" placeholder="Computer Science" />
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Skills, Interests & Learning Pace Radio Cards -->
+          <section id="sec-skills" class="card profile-section">
+            <h2>Skills &amp; <span class="em">interests</span></h2>
+
+            <div id="skills-mselect" class="form-field mselect-wrap">
+              <div class="form-label-row">
+                <label for="skills-input" class="form-label">Skills</label>
+                <span id="skills-counter" class="muted" style="font-size: 12px;">0 / 15</span>
+              </div>
+              <div id="skills-tags" class="tags-wrap"></div>
+              <input id="skills-input" class="form-input" placeholder="Choose from list or type custom skill + Enter..." />
+              <div id="skills-panel" class="mselect-panel hidden"></div>
+            </div>
+
+            <div id="interests-mselect" class="form-field mselect-wrap">
+              <div class="form-label-row">
+                <label for="interests-input" class="form-label">Interests</label>
+                <span id="interests-counter" class="muted" style="font-size: 12px;">0 / 15</span>
+              </div>
+              <div id="interests-tags" class="tags-wrap"></div>
+              <input id="interests-input" class="form-input" placeholder="Choose or type custom interest + Enter..." />
+              <div id="interests-panel" class="mselect-panel hidden"></div>
+            </div>
+
+            <div class="form-field">
+              <span class="form-label">Learning pace</span>
+              <input id="f-learning_pace" type="hidden" />
+              <div id="pace-cards" class="radio-cards-grid" role="radiogroup" aria-label="Learning pace">
+                <button type="button" class="radio-card" role="radio" data-value="relaxed">
+                  <strong>Relaxed</strong>
+                  <span class="muted">1–2 topics per week</span>
+                </button>
+                <button type="button" class="radio-card" role="radio" data-value="regular">
+                  <strong>Regular</strong>
+                  <span class="muted">3–4 topics per week</span>
+                </button>
+                <button type="button" class="radio-card" role="radio" data-value="intensive">
+                  <strong>Intensive</strong>
+                  <span class="muted">Daily deep study</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="f-learning_goal" class="form-label">Learning goal</label>
+              <textarea id="f-learning_goal" rows="3" maxlength="300" class="form-input" placeholder="What would you like to master this quarter?"></textarea>
+            </div>
+          </section>
+
+          <!-- 5. Links -->
+          <section id="sec-links" class="card profile-section">
+            <h2>External <span class="em">links</span></h2>
+            <div class="form-field">
+              <label for="f-website" class="form-label">Website</label>
+              <div class="input-prefix-wrap">
+                <span class="input-prefix" aria-hidden="true">URL</span>
+                <input id="f-website" type="url" class="form-input" placeholder="https://example.com" />
+              </div>
+              <span id="err-website" class="form-error field-err hidden" aria-live="polite"></span>
+            </div>
+            <div class="form-field">
+              <label for="f-github" class="form-label">GitHub</label>
+              <div class="input-prefix-wrap">
+                <span class="input-prefix" aria-hidden="true">GH</span>
+                <input id="f-github" type="url" class="form-input" placeholder="https://github.com/username" />
+              </div>
+              <span id="err-github" class="form-error field-err hidden" aria-live="polite"></span>
+            </div>
+            <div class="form-field">
+              <label for="f-linkedin" class="form-label">LinkedIn</label>
+              <div class="input-prefix-wrap">
+                <span class="input-prefix" aria-hidden="true">IN</span>
+                <input id="f-linkedin" type="url" class="form-input" placeholder="https://linkedin.com/in/username" />
+              </div>
+              <span id="err-linkedin" class="form-error field-err hidden" aria-live="polite"></span>
+            </div>
+          </section>
+
+          <!-- 6. Account & Visibility Radio Cards -->
+          <section id="sec-account" class="card profile-section">
+            <h2>Account <span class="em">settings</span></h2>
+            <div class="profile-grid">
+              <div>{% include "components/input.html" with label="Username" name="username" id="f-username" disabled=True readonly=True readonly_tag=True %}</div>
+              <div>{% include "components/input.html" with label="Role" name="role" id="f-role" value="learner" disabled=True readonly=True readonly_tag=True %}</div>
+            </div>
+
+            <div class="form-field">
+              <label for="f-email-display" class="form-label">Current Email</label>
+              <input id="f-email-display" class="form-input" disabled readonly />
+            </div>
+
+            <div class="form-field">
+              <span class="form-label">Profile visibility</span>
+              <input id="f-profile_visibility" type="hidden" />
+              <div id="visibility-cards" class="radio-cards-grid radio-cards-grid--2" role="radiogroup" aria-label="Profile visibility">
+                <button type="button" class="radio-card" role="radio" data-value="public">
+                  <strong>Public</strong>
+                  <span class="muted">Visible to fellow learners</span>
+                </button>
+                <button type="button" class="radio-card" role="radio" data-value="private">
+                  <strong>Private</strong>
+                  <span class="muted">Only visible to you and staff</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="switch-row">
+              <label for="f-is_public_profile">Public profile switch</label>
+              <input id="f-is_public_profile" type="checkbox" class="toggle-switch" />
+            </div>
+            <div class="switch-row">
+              <label for="f-email_notifications">Email notifications</label>
+              <input id="f-email_notifications" type="checkbox" class="toggle-switch" />
+            </div>
+
+            <form id="change-email-form" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line);">
+              <h3>Change <span class="em">email</span></h3>
+              <div class="profile-grid">
+                <div>{% include "components/input.html" with label="New Email" name="new_email" id="ce-email" type="email" required=True %}</div>
+                <div>{% include "components/input.html" with label="Current Password" name="current_password" id="ce-password" type="password" required=True %}</div>
+              </div>
+              <p id="ce-error" class="form-error hidden" role="alert"></p>
+              {% include "components/button.html" with label="Update Email" type="submit" variant="secondary" size="sm" %}
+            </form>
+
+            <form id="change-password-form" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line);">
+              <h3>Change <span class="em">password</span></h3>
+              {% include "components/input.html" with label="Current Password" name="current_password" id="cp-current" type="password" required=True %}
+              <div class="profile-grid">
+                <div>{% include "components/input.html" with label="New Password" name="new_password" id="cp-new1" type="password" required=True %}</div>
+                <div>{% include "components/input.html" with label="Confirm New Password" name="new_password2" id="cp-new2" type="password" required=True %}</div>
+              </div>
+              <p id="cp-error" class="form-error hidden" role="alert"></p>
+              {% include "components/button.html" with label="Update Password" type="submit" variant="secondary" size="sm" %}
+            </form>
+          </section>
+
+          <!-- 7. Danger Zone -->
+          <section id="sec-danger" class="card profile-section" style="border-color: rgba(166, 61, 61, 0.4);">
+            <span class="eyebrow" style="color: var(--danger);">Danger Zone</span>
+            <h2>Delete <span class="em">account</span></h2>
+            <p class="muted">Permanently remove your account and profile data. This action cannot be undone.</p>
+            <button type="button" class="btn btn-secondary btn--md" style="border-color: var(--danger); color: var(--danger);" onclick="document.getElementById('delete-account-dialog').showModal()">
+              Delete my account
+            </button>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Unsaved Changes Bar -->
+  <div id="floating-save-bar" class="floating-save-bar hidden" role="region" aria-label="Unsaved changes">
+    <span>You have unsaved changes</span>
+    <div style="display: flex; gap: 0.65rem;">
+      <button type="button" class="btn btn-secondary btn--sm" onclick="ProfilePage.discardChanges()">Discard</button>
+      <button type="button" id="save-changes-btn" class="btn btn-primary btn--sm" onclick="ProfilePage.saveChanges()">Save changes</button>
+    </div>
+  </div>
+
+  <!-- Avatar Cropper Dialog -->
+  <dialog id="avatar-dialog" class="app-dialog" aria-labelledby="avatar-dlg-title" aria-modal="true">
+    <div class="dialog-header">
+      <h3 id="avatar-dlg-title" class="dialog-title">Profile <span class="em">photo</span></h3>
+      <button type="button" class="dialog-close" aria-label="Close" onclick="document.getElementById('avatar-dialog').close()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div id="avatar-drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Choose or drop an image">
+      <p style="margin: 0;"><strong>Click to choose</strong> or drag &amp; drop an image</p>
+      <p class="muted" style="margin: 0.25rem 0 0; font-size: 12px;">JPG, PNG, or WebP &middot; Min 200x200 &middot; Max 2 MB</p>
+      <input id="avatar-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+    </div>
+
+    <div id="crop-stage" class="hidden" style="margin-top: 1.25rem; text-align: center;">
+      <canvas id="crop-canvas" width="240" height="240" tabindex="0" class="crop-canvas" aria-label="Crop preview, drag or use arrow keys to reposition"></canvas>
+      <div class="form-field" style="margin-top: 0.75rem;">
+        <label for="crop-zoom" class="form-label">Zoom</label>
+        <input id="crop-zoom" type="range" min="1" max="2.5" step="0.05" value="1" />
+      </div>
+    </div>
+
+    <p id="avatar-crop-error" class="form-error hidden" role="alert" style="margin-top: 0.75rem;"></p>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; gap: 0.75rem; flex-wrap: wrap;">
+      <button type="button" class="btn-text-link" style="color: var(--danger);" onclick="AvatarCropper.removePhoto()">Remove photo</button>
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="button" class="btn btn-secondary btn--sm" onclick="document.getElementById('avatar-dialog').close()">Cancel</button>
+        <button type="button" id="crop-save-btn" class="btn btn-primary btn--sm" disabled onclick="AvatarCropper.saveCropped()">Save photo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Delete Account Dialog -->
+  <dialog id="delete-account-dialog" class="app-dialog" aria-labelledby="del-title" aria-modal="true">
+    <div class="dialog-header">
+      <h3 id="del-title" class="dialog-title">Confirm <span class="em">deletion</span></h3>
+      <button type="button" class="dialog-close" aria-label="Close" onclick="document.getElementById('delete-account-dialog').close()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="delete-account-form">
+      <p class="muted">Enter your password to permanently delete your account.</p>
+      {% include "components/input.html" with label="Password" name="password" id="del-password" type="password" required=True %}
+      <p id="del-error" class="form-error hidden" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn--md btn--full" style="background: var(--danger); border-color: var(--danger);">
+        Permanently Delete Account
+      </button>
+    </form>
+  </dialog>
 </section>
 {% endblock %}
 
 {% block extra_js %}
+<script src="{% static 'js/avatar-cropper.js' %}?v=20261221g"></script>
+<script src="{% static 'js/profile.js' %}?v=20261221g"></script>
 <script>
-  document.addEventListener("DOMContentLoaded", async function () {
-    if (!AuthHelper.isAuthenticated()) {
-      window.location.href = "{% url 'login' %}";
-      return;
-    }
+  document.addEventListener("DOMContentLoaded", function () {
+    ProfilePage.init();
 
-    try {
-      const me = await ApiHelper.get("/api/accounts/me/");
-      document.getElementById("profile-display-name").value = me.display_name || "";
-      document.getElementById("profile-bio").value = me.bio || "";
-    } catch (err) {
-      const errEl = document.getElementById("profile-error");
-      errEl.textContent = err.message;
-      errEl.classList.remove("hidden");
-    }
-  });
+    document.getElementById("change-email-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const errEl = document.getElementById("ce-error");
+      errEl.classList.add("hidden");
+      try {
+        const res = await ApiHelper.post("/api/accounts/change-email/", {
+          new_email: document.getElementById("ce-email").value.trim(),
+          current_password: document.getElementById("ce-password").value,
+        });
+        document.getElementById("f-email-display").value = res.email;
+        e.target.reset();
+        toast.success("Email updated.");
+      } catch (err) {
+        const d = err.data || {};
+        errEl.textContent = (d.new_email || d.current_password || [err.message])[0];
+        errEl.classList.remove("hidden");
+      }
+    });
 
-  document.getElementById("panel-profile-form").addEventListener("submit", async function (e) {
-    e.preventDefault();
-    const statusEl = document.getElementById("profile-status");
-    const errEl = document.getElementById("profile-error");
-    statusEl.classList.add("hidden");
-    errEl.classList.add("hidden");
+    document.getElementById("change-password-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const errEl = document.getElementById("cp-error");
+      errEl.classList.add("hidden");
+      try {
+        await ApiHelper.post("/api/accounts/change-password/", {
+          current_password: document.getElementById("cp-current").value,
+          new_password: document.getElementById("cp-new1").value,
+          new_password2: document.getElementById("cp-new2").value,
+        });
+        e.target.reset();
+        toast.success("Password updated.");
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+    });
 
-    try {
-      await ApiHelper.patch("/api/accounts/me/", {
-        display_name: document.getElementById("profile-display-name").value,
-        bio: document.getElementById("profile-bio").value,
-      });
-      statusEl.textContent = "Profile updated.";
-      statusEl.classList.remove("hidden");
-    } catch (err) {
-      errEl.textContent = err.message;
-      errEl.classList.remove("hidden");
-    }
+    document.getElementById("delete-account-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const errEl = document.getElementById("del-error");
+      errEl.classList.add("hidden");
+      try {
+        await ApiHelper.post("/api/accounts/delete-account/", {
+          password: document.getElementById("del-password").value,
+        });
+        AuthHelper.clearTokens();
+        window.location.href = "/";
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+    });
   });
 </script>
 {% endblock %}

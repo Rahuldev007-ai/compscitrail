@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error — CompSciTrail{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 640px; text-align: center;">
+    <span class="eyebrow">Error 500</span>
+    <h1>500 — Unexpected <span class="em">interruption</span></h1>
+    <p class="muted">Something went wrong on our side while preparing this page.</p>
+
+    <div class="code-card" style="text-align: left; margin: 2rem 0;">
+      <div class="code-card__dots"><span></span><span></span><span></span></div>
+      <div><span class="code-cm">$ server --status</span></div>
+      <div><span class="code-kw">status:</span> 500 Internal Server Error</div>
+    </div>
+
+    <div class="hero-actions" style="justify-content: center;">
+      <a href="{% url 'home' %}" class="btn btn-primary btn--md">Back Home</a>
+      <a href="{% url 'curriculum' %}" class="btn btn-secondary btn--md">Browse Curriculum</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

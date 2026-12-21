@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Search — CompSciTrail{% endblock %}
+{% block meta_description %}Search across CompSciTrail tracks, topics, guides, and resources.{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 920px;">
+    {% include "components/breadcrumb.html" with current="Search" %}
+
+    <div class="section-head">
+      <span class="eyebrow">Global Search</span>
+      <h1>Find your <span class="em">next</span> topic</h1>
+      <form method="get" action="{% url 'search' %}" style="display: flex; gap: 0.75rem; margin-top: 0.75rem;">
+        <input
+          type="search"
+          name="q"
+          value="{{ query }}"
+          class="form-input"
+          placeholder="Search tracks, topics, guides, resources..."
+          aria-label="Search query"
+        />
+        <button type="submit" class="btn btn-primary btn--md">Search</button>
+      </form>
+    </div>
+
+    {% if query %}
+    <p class="muted" style="margin-bottom: 2rem;">
+      Showing <strong>{{ total_results }}</strong> result{{ total_results|pluralize }} for "<strong>{{ query }}</strong>".
+    </p>
+
+    <div class="search-groups">
+      <div class="search-group">
+        <h2>Tracks <span class="badge">{{ tracks|length }}</span></h2>
+        {% for t in tracks %}
+        <div class="card" style="margin-bottom: 0.75rem;">
+          <h3><a href="{% url 'curriculum' %}">{{ t.title }}</a></h3>
+          <p class="muted" style="margin: 0;">{{ t.description }}</p>
+        </div>
+        {% empty %}
+        <p class="muted">No matching tracks.</p>
+        {% endfor %}
+      </div>
+
+      <div class="search-group">
+        <h2>Topics <span class="badge">{{ topics|length }}</span></h2>
+        {% for topic in topics %}
+        <div class="card" style="margin-bottom: 0.75rem;">
+          <span class="eyebrow">{{ topic.track.title }}</span>
+          <h3><a href="{% url 'curriculum' %}">{{ topic.title }}</a></h3>
+        </div>
+        {% empty %}
+        <p class="muted">No matching topics.</p>
+        {% endfor %}
+      </div>
+
+      <div class="search-group">
+        <h2>Guides <span class="badge">{{ guides|length }}</span></h2>
+        {% for g in guides %}
+        <div class="card" style="margin-bottom: 0.75rem;">
+          <h3><a href="{% url 'guide_detail' slug=g.slug %}">{{ g.title }}</a></h3>
+          <p class="muted" style="margin: 0;">{{ g.excerpt }}</p>
+        </div>
+        {% empty %}
+        <p class="muted">No matching guides.</p>
+        {% endfor %}
+      </div>
+
+      <div class="search-group">
+        <h2>Resources <span class="badge">{{ resources|length }}</span></h2>
+        {% for r in resources %}
+        <div class="card" style="margin-bottom: 0.75rem;">
+          <h3><a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.title }}</a></h3>
+          <p class="muted" style="margin: 0;">{{ r.description }}</p>
+        </div>
+        {% empty %}
+        <p class="muted">No matching resources.</p>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

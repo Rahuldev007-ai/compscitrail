@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Plans — CompSciTrail{% endblock %}
+{% block meta_description %}Simple, fair plans for self-directed learners and educators on CompSciTrail.{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% include "components/breadcrumb.html" with current="Plans" %}
+
+    <div class="section-head" style="text-align: center;">
+      <span class="eyebrow">Membership</span>
+      <h1>Simple, <span class="em">fair</span> plans</h1>
+      <p class="muted" style="max-width: 540px; margin: 0 auto;">
+        Start free with full curriculum access. Upgrade only when you want extra mentorship tools.
+      </p>
+
+      <div class="billing-toggle" role="group" aria-label="Billing interval">
+        <button type="button" class="chip is-active" data-billing="monthly" onclick="PagesHelper.setBilling('monthly', this)">Monthly</button>
+        <button type="button" class="chip" data-billing="yearly" onclick="PagesHelper.setBilling('yearly', this)">Yearly (Save 20%)</button>
+      </div>
+    </div>
+
+    <div class="plans-grid">
+      <article class="card plan-card">
+        <span class="eyebrow">Free</span>
+        <div class="plan-price" data-monthly="$0" data-yearly="$0">$0</div>
+        <p class="muted">Open access to public tracks, guides, and the curated toolkit.</p>
+        <ul class="plan-features">
+          <li>All public curriculum tracks</li>
+          <li>Editorial guides &amp; cheat sheets</li>
+          <li>Personal Learning Panel</li>
+        </ul>
+        <a href="{% url 'register' %}" class="btn btn-secondary btn--md btn--full">Get Started</a>
+      </article>
+
+      <article class="card plan-card plan-card--featured">
+        <span class="badge badge--accent" style="margin-bottom: 0.75rem;">Recommended</span>
+        <span class="eyebrow" style="display: block;">Learner</span>
+        <div class="plan-price" data-monthly="$12" data-yearly="$9">$12</div>
+        <p class="muted">Designed for consistent weekly study with structured milestones.</p>
+        <ul class="plan-features">
+          <li>Everything in Free</li>
+          <li>Guided study checkpoints</li>
+          <li>Downloadable reference notes</li>
+        </ul>
+        <a href="{% url 'register' %}" class="btn btn-primary btn--md btn--full">Choose Learner</a>
+      </article>
+
+      <article class="card plan-card">
+        <span class="eyebrow">Educator</span>
+        <div class="plan-price" data-monthly="$29" data-yearly="$23">$29</div>
+        <p class="muted">Built for mentors and cohorts managing curriculum and announcements.</p>
+        <ul class="plan-features">
+          <li>Everything in Learner</li>
+          <li>Staff Web Admin access</li>
+          <li>Cohort announcement publishing</li>
+        </ul>
+        <a href="{% url 'contact' %}" class="btn btn-secondary btn--md btn--full">Contact Team</a>
+      </article>
+    </div>
+
+    <!-- Comparison Table -->
+    <div style="margin-top: 4rem;">
+      <h2 style="margin-bottom: 1.25rem;">Compare <span class="em">features</span></h2>
+      <div class="table-wrapper">
+        <table class="data-table data-table--responsive">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Free</th>
+              <th>Learner</th>
+              <th>Educator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Feature">Curriculum Tracks &amp; Guides</td>
+              <td data-label="Free">Included</td>
+              <td data-label="Learner">Included</td>
+              <td data-label="Educator">Included</td>
+            </tr>
+            <tr>
+              <td data-label="Feature">Learning Panel &amp; Profile</td>
+              <td data-label="Free">Included</td>
+              <td data-label="Learner">Included</td>
+              <td data-label="Educator">Included</td>
+            </tr>
+            <tr>
+              <td data-label="Feature">Study Checkpoints</td>
+              <td data-label="Free">—</td>
+              <td data-label="Learner">Included</td>
+              <td data-label="Educator">Included</td>
+            </tr>
+            <tr>
+              <td data-label="Feature">Staff Web Admin Console</td>
+              <td data-label="Free">—</td>
+              <td data-label="Learner">—</td>
+              <td data-label="Educator">Included</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 2rem; text-align: center; background: var(--surface-alt);">
+      <p style="margin: 0;"><strong>Calm Guarantee:</strong> No hidden fees, no ads, and you can switch or cancel anytime.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

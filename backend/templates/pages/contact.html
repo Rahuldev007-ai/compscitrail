@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Contact — CompSciTrail{% endblock %}
+{% block meta_description %}Get in touch with the CompSciTrail team for curriculum feedback, support, or educator partnerships.{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% include "components/breadcrumb.html" with current="Contact" %}
+
+    <div class="contact-split">
+      <!-- Left Dark Panel -->
+      <aside class="contact-dark-panel">
+        <div>
+          <span class="eyebrow" style="color: var(--accent);">Get in Touch</span>
+          <h1 style="color: var(--bg);">Let us <span class="em">hear</span> from you</h1>
+          <p class="muted" style="color: rgba(247, 246, 244, 0.75);">
+            Questions about a track, suggestions for new guides, or educator inquiries — we read every note.
+          </p>
+
+          <dl class="contact-details">
+            <div>
+              <dt>Email</dt>
+              <dd>{{ site_settings.contact_email|default:"hello@compscitrail.org" }}</dd>
+            </div>
+            <div>
+              <dt>Support Hours</dt>
+              <dd>{{ site_settings.contact_hours|default:"Mon – Fri, 09:00 – 17:00 UTC" }}</dd>
+            </div>
+            <div>
+              <dt>Location</dt>
+              <dd>{{ site_settings.contact_location|default:"Remote & Distributed" }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="contact-teaser">
+          <span class="eyebrow" style="color: var(--accent);">Quick Answers</span>
+          <p style="font-size: 0.92rem; color: rgba(247, 246, 244, 0.8); margin-bottom: 0.75rem;">
+            Looking for account, JWT, or curriculum answers right away?
+          </p>
+          <a href="{% url 'faq' %}" class="btn btn-secondary btn--sm">Read FAQ</a>
+        </div>
+      </aside>
+
+      <!-- Right White Form Panel -->
+      <div class="card">
+        <form id="contact-form" novalidate>
+          <div class="float-field">
+            <input id="contact-name" name="name" type="text" class="form-input" placeholder=" " required />
+            <label for="contact-name">Your Name</label>
+            <span id="err-contact-name" class="form-error hidden"></span>
+          </div>
+
+          <div class="float-field">
+            <input id="contact-email" name="email" type="email" class="form-input" placeholder=" " required />
+            <label for="contact-email">Email Address</label>
+            <span id="err-contact-email" class="form-error hidden"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="contact-subject" class="form-label">Subject</label>
+            <select id="contact-subject" name="subject" class="form-input">
+              {% for val, label in subjects %}
+              <option value="{{ val }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="float-field">
+            <textarea id="contact-message" name="message" rows="5" class="form-input" placeholder=" " required></textarea>
+            <label for="contact-message">Message</label>
+            <span id="err-contact-message" class="form-error hidden"></span>
+          </div>
+
+          <p id="contact-form-error" class="form-error hidden" role="alert"></p>
+
+          {% include "components/button.html" with label="Send Message" type="submit" variant="primary" size="lg" full=True id="contact-submit-btn" %}
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById("contact-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const btn = document.getElementById("contact-submit-btn");
+    const errGlobal = document.getElementById("contact-form-error");
+    errGlobal.classList.add("hidden");
+
+    const name = document.getElementById("contact-name").value.trim();
+    const email = document.getElementById("contact-email").value.trim();
+    const subject = document.getElementById("contact-subject").value;
+    const message = document.getElementById("contact-message").value.trim();
+
+    let valid = true;
+    [
+      ["contact-name", !name, "Please enter your name."],
+      ["contact-email", !email || !email.includes("@"), "Please enter a valid email."],
+      ["contact-message", !message, "Please enter a message."],
+    ].forEach(function (rule) {
+      const el = document.getElementById("err-" + rule[0]);
+      if (rule[1]) {
+        el.textContent = rule[2];
+        el.classList.remove("hidden");
+        valid = false;
+      } else {
+        el.classList.add("hidden");
+      }
+    });
+
+    if (!valid) return;
+    btn.disabled = true;
+
+    try {
+      await ApiHelper.post("/api/pages/contact/", { name, email, subject, message });
+      document.getElementById("contact-form").reset();
+      UIHelper.showToast("Message received. We will respond shortly.", "success");
+    } catch (err) {
+      errGlobal.textContent = err.message;
+      errGlobal.classList.remove("hidden");
+      UIHelper.showToast(err.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+{% endblock %}

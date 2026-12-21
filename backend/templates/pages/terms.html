@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Terms of Use — CompSciTrail{% endblock %}
+{% block meta_description %}Terms of Use for CompSciTrail learners and educators.{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% include "components/breadcrumb.html" with current="Terms of Use" %}
+
+    <div class="guide-layout">
+      <aside class="guide-toc" aria-label="On this page">
+        <span class="eyebrow">On This Page</span>
+        <ul class="toc-links">
+          <li><a href="#acceptance">1. Acceptance of Terms</a></li>
+          <li><a href="#accounts">2. Accounts &amp; Conduct</a></li>
+          <li><a href="#content">3. Educational Content</a></li>
+          <li><a href="#changes">4. Updates</a></li>
+        </ul>
+      </aside>
+
+      <article class="guide-body legal-doc">
+        <span class="eyebrow">Last updated: December 2026</span>
+        <h1>Terms of <span class="em">Use</span></h1>
+
+        <h2 id="acceptance">1. Acceptance of Terms</h2>
+        <p class="muted">By accessing CompSciTrail, you agree to use the platform for lawful educational purposes and respect community guidelines.</p>
+
+        <h2 id="accounts">2. Accounts &amp; Conduct</h2>
+        <p class="muted">You are responsible for keeping your credentials secure and avoiding automated abuse of public endpoints or contact forms.</p>
+
+        <h2 id="content">3. Educational Content</h2>
+        <p class="muted">Guides, tracks, and code examples are provided for study and reference. External links in the Resource Toolkit are governed by their respective owners.</p>
+
+        <h2 id="changes">4. Updates</h2>
+        <p class="muted">We may refine these terms as new learning tools are introduced. Continued use constitutes acceptance of updated terms.</p>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

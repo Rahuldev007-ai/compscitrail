@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}About — CompSciTrail{% endblock %}
+{% block meta_description %}The story behind CompSciTrail, our values, timeline, and educators.{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 920px;">
+    {% include "components/breadcrumb.html" with current="About" %}
+    <span class="eyebrow">Our Story</span>
+    <h1>The story behind <span class="em">CompSciTrail</span></h1>
+    <p class="drop-cap" style="font-size: 1.15rem; margin-top: 1.5rem;">
+      Computing science is often taught as a race through frameworks and syntax. CompSciTrail was created to restore calm, deliberate mastery—connecting foundational theory with practical engineering in a quiet editorial space.
+    </p>
+  </div>
+</section>
+
+<!-- Alternating Text + SVG Illustration Blocks -->
+<section class="section section--alt reveal">
+  <div class="container">
+    <div class="about-split">
+      <div>
+        <span class="eyebrow">Philosophy</span>
+        <h2>Clarity before <span class="em">complexity</span></h2>
+        <p class="muted">
+          Every concept—from binary representation to B-Tree database indexes—deserves an unhurried explanation before you write production code.
+        </p>
+      </div>
+      <div class="art-frame" aria-hidden="true">
+        <svg viewBox="0 0 320 180" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="24" y="24" width="272" height="132" rx="4" stroke="#E2DED6" fill="#FFFFFF" />
+          <circle cx="96" cy="90" r="34" stroke="#A8864F" />
+          <circle cx="160" cy="90" r="34" stroke="#1C1B19" />
+          <circle cx="224" cy="90" r="34" stroke="#A8864F" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="about-split about-split--reverse" style="margin-top: 4rem;">
+      <div>
+        <span class="eyebrow">Craft</span>
+        <h2>Built for <span class="em">lasting</span> intuition</h2>
+        <p class="muted">
+          Instead of scattered bookmarks, learners follow sequenced tracks, curated guides, and a visual roadmap tailored to real engineering growth.
+        </p>
+      </div>
+      <div class="art-frame" aria-hidden="true">
+        <svg viewBox="0 0 320 180" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="24" y="24" width="272" height="132" rx="4" stroke="#E2DED6" fill="#FFFFFF" />
+          <path d="M60 130 L120 76 L180 104 L260 48" stroke="#A8864F" />
+          <circle cx="60" cy="130" r="5" fill="#1C1B19" />
+          <circle cx="120" cy="76" r="5" fill="#A8864F" />
+          <circle cx="180" cy="104" r="5" fill="#1C1B19" />
+          <circle cx="260" cy="48" r="5" fill="#A8864F" />
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Vertical Timeline -->
+<section class="section reveal">
+  <div class="container" style="max-width: 820px;">
+    <div class="section-head">
+      <span class="eyebrow">Milestones</span>
+      <h2>Our <span class="em">journey</span></h2>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <span class="timeline-dot" aria-hidden="true"></span>
+        <span class="eyebrow">2024 — The Idea</span>
+        <h3>Sketching a calmer CS curriculum</h3>
+        <p class="muted">Started as lecture notes organizing core algorithms and systems topics without clutter.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-dot" aria-hidden="true"></span>
+        <span class="eyebrow">2025 — First Track</span>
+        <h3>Python Foundations &amp; Data Structures</h3>
+        <p class="muted">Published our first sequenced tracks with worked invariants and complexity walkthroughs.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-dot" aria-hidden="true"></span>
+        <span class="eyebrow">2026 — Launch</span>
+        <h3>CompSciTrail Platform</h3>
+        <p class="muted">Introduced the Learning Panel, JWT-backed APIs, and staff Web Admin console.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-dot" aria-hidden="true"></span>
+        <span class="eyebrow">Today</span>
+        <h3>Growing library of guides &amp; tools</h3>
+        <p class="muted">Continuously expanding with editorial guides, roadmaps, and educator-curated resources.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Numbers Strip -->
+<section class="section section--alt reveal">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="card">
+        <span class="eyebrow">Curriculum Tracks</span>
+        <div class="stat-value">{{ stats.tracks }}</div>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Curated Topics</span>
+        <div class="stat-value">{{ stats.topics }}</div>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Registered Learners</span>
+        <div class="stat-value">{{ stats.learners }}</div>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top: 3rem;">
+      <span class="eyebrow">Principles</span>
+      <h2>Our <span class="em">values</span></h2>
+    </div>
+    <div class="tracks-grid">
+      {% include "components/card.html" with eyebrow="01" title="Depth Over Hype" body="Fundamentals age slowly. We prioritize mental models that transfer across languages." %}
+      {% include "components/card.html" with eyebrow="02" title="Quiet Focus" body="Minimal interfaces and generous whitespace keep attention on the problem at hand." %}
+      {% include "components/card.html" with eyebrow="03" title="Open Access" body="Core tracks, guides, and roadmaps remain free for every self-directed learner." %}
+    </div>
+  </div>
+</section>
+
+<!-- Team Grid -->
+<section class="section reveal">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Educators</span>
+      <h2>Meet the <span class="em">team</span></h2>
+    </div>
+    <div class="tracks-grid">
+      {% for member in team %}
+      <article class="card">
+        <div class="avatar-initials" aria-hidden="true">{{ member.initials }}</div>
+        <h3>{{ member.name }}</h3>
+        <span class="eyebrow" style="color: var(--accent-dark);">{{ member.role }}</span>
+        <p class="muted" style="margin: 0;">{{ member.bio }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Closing CTA -->
+<section class="section section--dark reveal">
+  <div class="container" style="text-align: center; max-width: 680px;">
+    <h2>Begin your next <span class="em">chapter</span></h2>
+    <p class="muted">Explore the interactive roadmap or dive directly into our curriculum tracks.</p>
+    <div class="hero-actions" style="justify-content: center;">
+      <a href="{% url 'roadmap' %}" class="btn btn-primary btn--lg">View Roadmap</a>
+      <a href="{% url 'curriculum' %}" class="btn btn-secondary btn--lg">Browse Curriculum</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,6 +1,11 @@
 <div class="form-field">
   {% if label %}
-  <label for="{{ id|default:name }}" class="form-label">{{ label }}</label>
+  <div class="form-label-row">
+    <label for="{{ id|default:name }}" class="form-label">{{ label }}</label>
+    {% if readonly_tag %}
+    <span class="badge">Read only</span>
+    {% endif %}
+  </div>
   {% endif %}
   <input
     id="{{ id|default:name }}"
@@ -9,9 +14,12 @@
     value="{{ value|default:'' }}"
     placeholder="{{ placeholder|default:'' }}"
     class="form-input {% if error %}is-error{% endif %}"
+    {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
     {% if required %}required{% endif %}
+    {% if disabled %}disabled{% endif %}
+    {% if readonly %}readonly{% endif %}
   />
   {% if error %}
-  <span class="form-error">{{ error }}</span>
+  <span class="form-error" role="alert">{{ error }}</span>
   {% endif %}
 </div>

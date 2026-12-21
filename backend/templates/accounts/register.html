@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Register — CompSciTrail{% endblock %}
+{% block meta_description %}Create a free CompSciTrail learner account to track your computing science progress.{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="register-split">
+      <!-- Left 45% Dark Editorial Panel -->
+      <aside class="register-dark">
+        <div>
+          <span class="eyebrow" style="color: var(--accent);">Join CompSciTrail</span>
+          <h1 style="color: var(--bg); font-size: clamp(2rem, 3.5vw, 3rem);">
+            Learn computing <span class="em">science</span>, step by <span class="em">step</span>
+          </h1>
+
+          <ul class="benefit-list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              <span>Structured tracks from fundamentals to systems</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              <span>Personal Learning Panel and profile milestones</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              <span>Free access to guides, resources, and roadmap</span>
+            </li>
+          </ul>
+
+          <div class="code-card" style="background: rgba(255,255,255,0.04); border-color: rgba(247,246,244,0.14); color: var(--bg); margin-top: 1.5rem;" aria-hidden="true">
+            <div><span class="code-cm"># your_journey.py</span></div>
+            <div><span style="color: var(--accent);">learner</span> = create_profile(<span style="color: #84c59b;">"curious"</span>)</div>
+            <div>learner.start_track(<span style="color: #84c59b;">"python-foundations"</span>)</div>
+          </div>
+        </div>
+
+        <blockquote class="testimonial-quote">
+          "The calmest, clearest way I have ever studied algorithms and relational databases."
+          <footer>— Cohort Learner</footer>
+        </blockquote>
+      </aside>
+
+      <!-- Right White Form Card -->
+      <div class="card">
+        <span class="eyebrow">Create Account</span>
+        <h2>Begin your <span class="em">journey</span></h2>
+        <p class="muted" style="margin-bottom: 1.5rem;">Free for every learner. Takes less than a minute.</p>
+
+        <form id="register-form" novalidate>
+          <div class="form-field">
+            <div class="form-label-row">
+              <label for="reg-display-name" class="form-label">Full name</label>
+              <span class="muted" style="font-size: 11px;">Letters only &middot; max 60</span>
+            </div>
+            <input id="reg-display-name" name="display_name" type="text" class="form-input" maxlength="60" placeholder="Ada Lovelace" autocomplete="name" />
+            <span id="err-display_name" class="form-error hidden" role="alert"></span>
+          </div>
+
+          <div class="form-field">
+            <div class="form-label-row">
+              <label for="reg-username" class="form-label">Username (no digits, 3–30 chars)</label>
+              <span id="avail-username" style="font-size: 12px;"></span>
+            </div>
+            <input id="reg-username" name="username" type="text" class="form-input" minlength="3" maxlength="30" placeholder="adalovelace" autocomplete="username" required />
+            <span id="err-username" class="form-error hidden" role="alert"></span>
+          </div>
+
+          <div class="form-field">
+            <div class="form-label-row">
+              <label for="reg-email" class="form-label">Email (max 100 chars)</label>
+              <span id="avail-email" style="font-size: 12px;"></span>
+            </div>
+            <input id="reg-email" name="email" type="email" class="form-input" maxlength="100" placeholder="ada@example.com" autocomplete="email" required />
+            <span id="err-email" class="form-error hidden" role="alert"></span>
+          </div>
+
+          <div class="form-field">
+            <div class="form-label-row">
+              <label for="reg-password" class="form-label">Password (8–64 chars)</label>
+              <button type="button" class="btn-text-link" style="font-size: 11px;" onclick="RegisterHelper.togglePasswordVisibility('reg-password', this)">Show</button>
+            </div>
+            <input id="reg-password" name="password" type="password" class="form-input" minlength="8" maxlength="64" autocomplete="new-password" required />
+            <div class="strength-meter" aria-hidden="true">
+              <span id="reg-seg-1" class="strength-seg"></span>
+              <span id="reg-seg-2" class="strength-seg"></span>
+              <span id="reg-seg-3" class="strength-seg"></span>
+              <span id="reg-seg-4" class="strength-seg"></span>
+            </div>
+            <ul class="strength-rules">
+              <li id="reg-rule-length">8+ characters</li>
+              <li id="reg-rule-letter">Contains a letter</li>
+              <li id="reg-rule-number">Contains a number</li>
+              <li id="reg-rule-common">Not a common password</li>
+            </ul>
+            <span id="err-password" class="form-error hidden" role="alert"></span>
+          </div>
+
+          <div class="form-field">
+            <div class="form-label-row">
+              <label for="reg-password2" class="form-label">Confirm password</label>
+              <button type="button" class="btn-text-link" style="font-size: 11px;" onclick="RegisterHelper.togglePasswordVisibility('reg-password2', this)">Show</button>
+            </div>
+            <input id="reg-password2" name="password2" type="password" class="form-input" minlength="8" maxlength="64" autocomplete="new-password" required />
+            <span id="err-password2" class="form-error hidden" role="alert"></span>
+          </div>
+
+          <div class="form-field">
+            <label style="display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.9rem; cursor: pointer;">
+              <input id="reg-terms" name="accept_terms" type="checkbox" style="margin-top: 0.25rem;" />
+              <span>
+                I agree to the <a href="{% url 'terms' %}" class="btn-text-link" target="_blank">Terms of Use</a>
+                and <a href="{% url 'privacy' %}" class="btn-text-link" target="_blank">Privacy Policy</a>.
+              </span>
+            </label>
+            <span id="err-accept_terms" class="form-error hidden" role="alert"></span>
+          </div>
+
+          <p id="reg-global-error" class="form-error hidden" role="alert" style="margin-bottom: 1rem;"></p>
+
+          {% include "components/button.html" with label="Create account" type="submit" variant="primary" size="lg" full=True id="reg-submit-btn" %}
+        </form>
+
+        <p class="muted" style="text-align: center; margin-top: 1.5rem; margin-bottom: 0; font-size: 0.92rem;">
+          Already have an account?
+          <a id="reg-to-login" href="{% url 'login' %}" class="btn-text-link">Log in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/register.js' %}?v=20261221f"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next) {
+      const link = document.getElementById("reg-to-login");
+      if (link) link.href = "{% url 'login' %}?next=" + encodeURIComponent(next);
+    }
+    RegisterHelper.init();
+  });
+</script>
+{% endblock %}

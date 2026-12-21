@@ -1,0 +1,8 @@
+<article class="card {% if interactive %}card--interactive{% endif %} {{ extra_class|default:'' }}">
+  {% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}
+  {% if title %}<h3>{{ title }}</h3>{% endif %}
+  {% if body %}<p class="muted">{{ body }}</p>{% endif %}
+  {% if link_url %}
+  <a href="{{ link_url }}" class="btn btn-text-link">{{ link_label|default:"Explore" }}</a>
+  {% endif %}
+</article>

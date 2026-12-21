@@ -1,40 +1,72 @@
 {% extends "base.html" %}
 
-{% block title %}User Panel — CompSciTrail{% endblock %}
+{% block title %}Learning Panel — CompSciTrail{% endblock %}
+{% block meta_description %}Your CompSciTrail learning panel: tracks, topics, and account overview.{% endblock %}
 
 {% block content %}
-<section>
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-    <div>
-      <h1>User Panel</h1>
-      <p class="muted">Manage your CompSciTrail account and track progress.</p>
+<section class="section">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span aria-hidden="true">/</span>
+      <span>Learning Panel</span>
+    </nav>
+
+    <div class="section-head section-head--row">
+      <div>
+        <span class="eyebrow">Personal Workspace</span>
+        <h1>Hello, <span id="panel-greeting-name" class="em">Learner</span></h1>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+        <a href="{% url 'curriculum' %}" class="btn btn-secondary btn--md">Browse Curriculum</a>
+        <a href="{% url 'panel_profile' %}" class="btn btn-primary btn--md">Edit Profile</a>
+      </div>
     </div>
-    <a href="{% url 'panel_profile' %}" class="btn btn-primary">Edit Profile</a>
-  </div>
 
-  <div id="panel-auth-warning" class="hidden" style="margin-bottom: 1rem;">
-    <p class="form-error">
-      You are not signed in. <a href="{% url 'login' %}">Sign in</a> to load your profile.
-    </p>
-  </div>
+    <div id="panel-auth-warning" class="card hidden" style="margin-bottom: 2rem; border-left: 3px solid var(--accent);">
+      <h3>Sign in <span class="em">required</span></h3>
+      <p class="muted">Please sign in to load your personal profile and progress.</p>
+      <a href="{% url 'login' %}?next=/panel/" class="btn btn-primary btn--sm">Sign In</a>
+    </div>
 
-  <div class="table-wrapper">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Field</th>
-          <th>Value</th>
-        </tr>
-      </thead>
-      <tbody id="panel-account-rows">
-        <tr>
-          <td colspan="2" class="empty-cell">Loading account details...</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+    <div class="stats-grid">
+      <div class="card">
+        <span class="eyebrow">Available Tracks</span>
+        <div id="stat-tracks" class="stat-value">—</div>
+        <p class="muted" style="font-size: 0.88rem; margin: 0;">Structured learning paths</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Total Topics</span>
+        <div id="stat-topics" class="stat-value">—</div>
+        <p class="muted" style="font-size: 0.88rem; margin: 0;">Curated computing concepts</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Role</span>
+        <div id="stat-role" class="stat-value" style="font-size: 2rem; text-transform: capitalize;">—</div>
+        <p class="muted" style="font-size: 0.88rem; margin: 0;">Current account tier</p>
+      </div>
+    </div>
 
-  {% include "components/dialog.html" with id="panel-dialog" title="Account Status" %}
+    <div class="section-head" style="margin-bottom: 1.25rem;">
+      <h2>Account <span class="em">details</span></h2>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="data-table data-table--responsive">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody id="panel-account-rows">
+          <tr>
+            <td colspan="2"><div class="skeleton" style="width: 55%;"></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </section>
 {% endblock %}
 
@@ -43,24 +75,40 @@
   document.addEventListener("DOMContentLoaded", async function () {
     const tbody = document.getElementById("panel-account-rows");
     const warning = document.getElementById("panel-auth-warning");
+    const greeting = document.getElementById("panel-greeting-name");
+
+    try {
+      const trackData = await ApiHelper.get("/api/curriculum/tracks/");
+      const tracks = trackData.results || trackData || [];
+      const topicCount = tracks.reduce(function (sum, t) {
+        return sum + (Array.isArray(t.topics) ? t.topics.length : 0);
+      }, 0);
+      document.getElementById("stat-tracks").textContent = String(tracks.length);
+      document.getElementById("stat-topics").textContent = String(topicCount);
+    } catch (_) {
+      document.getElementById("stat-tracks").textContent = "0";
+      document.getElementById("stat-topics").textContent = "0";
+    }
 
     if (!AuthHelper.isAuthenticated()) {
       warning.classList.remove("hidden");
-      tbody.innerHTML = '<tr><td colspan="2" class="empty-cell">Sign in required.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="2" class="empty-cell">Sign in required to view account details.</td></tr>';
       return;
     }
 
     try {
       const me = await ApiHelper.get("/api/accounts/me/");
+      greeting.textContent = me.display_name || me.username || "Learner";
+      document.getElementById("stat-role").textContent = me.role || "student";
       tbody.innerHTML = `
-        <tr><td>Username</td><td>${me.username || "—"}</td></tr>
-        <tr><td>Email</td><td>${me.email || "—"}</td></tr>
-        <tr><td>Display Name</td><td>${me.display_name || "—"}</td></tr>
-        <tr><td>Role</td><td>${me.role || "student"}</td></tr>
-        <tr><td>Bio</td><td>${me.bio || "—"}</td></tr>
+        <tr><td data-label="Field">Username</td><td data-label="Value">${UIHelper.escapeHtml(me.username || "—")}</td></tr>
+        <tr><td data-label="Field">Email</td><td data-label="Value">${UIHelper.escapeHtml(me.email || "—")}</td></tr>
+        <tr><td data-label="Field">Display Name</td><td data-label="Value">${UIHelper.escapeHtml(me.display_name || "—")}</td></tr>
+        <tr><td data-label="Field">Role</td><td data-label="Value"><span class="badge badge--accent">${UIHelper.escapeHtml(me.role || "student")}</span></td></tr>
+        <tr><td data-label="Field">Bio</td><td data-label="Value">${UIHelper.escapeHtml(me.bio || "—")}</td></tr>
       `;
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="2" class="form-error">${err.message}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="2" class="form-error">${UIHelper.escapeHtml(err.message)}</td></tr>`;
     }
   });
 </script>

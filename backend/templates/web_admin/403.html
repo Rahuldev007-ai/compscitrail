@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Access Restricted — Web Admin — CompSciTrail{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 600px; text-align: center;">
+    <span class="eyebrow">403 Forbidden</span>
+    <h1>Staff access <span class="em">required</span></h1>
+    <p class="muted">This area is reserved for CompSciTrail staff and educators.</p>
+    <div class="hero-actions" style="justify-content: center;">
+      <a href="{% url 'home' %}" class="btn btn-primary btn--md">Back Home</a>
+      <a href="{% url 'login' %}?next=/web-admin/" class="btn btn-secondary btn--md">Sign In as Staff</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

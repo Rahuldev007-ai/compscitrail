@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found — CompSciTrail{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 640px; text-align: center;">
+    <span class="eyebrow">Error 404</span>
+    <h1>404 — Page <span class="em">missing</span></h1>
+    <p class="muted">The page you requested could not be found on this trail.</p>
+
+    <div class="code-card" style="text-align: left; margin: 2rem 0;">
+      <div class="code-card__dots"><span></span><span></span><span></span></div>
+      <div><span class="code-cm">$ page --find missing</span></div>
+      <div><span class="code-kw">status:</span> 404 Not Found</div>
+      <div><span class="code-kw">hint:</span> return to Home or browse Curriculum</div>
+    </div>
+
+    <div class="hero-actions" style="justify-content: center;">
+      <a href="{% url 'home' %}" class="btn btn-primary btn--md">Back Home</a>
+      <a href="{% url 'curriculum' %}" class="btn btn-secondary btn--md">Browse Curriculum</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,3 +1,51 @@
 <footer class="site-footer">
-  <p>{{ footer_text|default:"CompSciTrail — Computing Science Toolkit" }}</p>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">CompSci<span class="em">Trail</span></div>
+        <p class="muted" style="max-width: 320px; font-size: 0.92rem;">
+          {{ site_settings.footer_blurb|default:"A calm, structured Computing Science toolkit designed for clarity, depth, and steady progress." }}
+        </p>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Learn</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'curriculum' %}">Curriculum Tracks</a></li>
+          <li><a href="{% url 'roadmap' %}">Learning Roadmap</a></li>
+          <li><a href="{% url 'guides_list' %}">Editorial Guides</a></li>
+          <li><a href="{% url 'resources' %}">Resource Toolkit</a></li>
+          <li><a href="{% url 'search' %}">Search</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Platform</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'register' %}">Register</a></li>
+          <li><a href="{% url 'login' %}">Log in</a></li>
+          <li><a href="{% url 'about' %}">About Us</a></li>
+          <li><a href="{% url 'plans' %}">Plans</a></li>
+          <li><a href="{% url 'announcements' %}">What's New</a></li>
+          <li><a href="{% url 'panel_dashboard' %}">Learning Panel</a></li>
+          <li><a href="{% url 'web_admin_dashboard' %}">Web Admin</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Help &amp; Legal</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'faq' %}">FAQ</a></li>
+          <li><a href="{% url 'contact' %}">Contact</a></li>
+          <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+          <li><a href="{% url 'terms' %}">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>Copyright 2026 CompSciTrail</span>
+      <span>Computing Science Toolkit</span>
+    </div>
+  </div>
 </footer>

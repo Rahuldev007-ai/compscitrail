@@ -1,9 +1,11 @@
 <button
   type="{{ type|default:'button' }}"
-  class="btn btn-{{ variant|default:'primary' }} {{ extra_class|default:'' }}"
+  class="btn btn-{{ variant|default:'primary' }} btn--{{ size|default:'md' }} {% if full %}btn--full{% endif %} {{ extra_class|default:'' }}"
   {% if id %}id="{{ id }}"{% endif %}
   {% if onclick %}onclick="{{ onclick }}"{% endif %}
+  {% if aria_label %}aria-label="{{ aria_label }}"{% endif %}
   {% if disabled %}disabled{% endif %}
 >
-  {{ label }}
+  <span class="btn-spinner hidden" aria-hidden="true"></span>
+  <span class="btn-label">{{ label }}</span>
 </button>

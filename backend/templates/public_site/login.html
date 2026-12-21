@@ -1,42 +1,103 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Sign In — CompSciTrail{% endblock %}
+{% block meta_description %}Sign in to your CompSciTrail Learning Panel or Web Admin account.{% endblock %}
 
 {% block content %}
-<section class="auth-card">
-  <h1>Sign In</h1>
-  <form id="jwt-login-form">
-    {% include "components/input.html" with label="Username" name="username" id="login-username" required=True %}
-    {% include "components/input.html" with label="Password" name="password" id="login-password" type="password" required=True %}
-    <p id="login-error" class="form-error hidden"></p>
-    {% include "components/button.html" with label="Sign In" type="submit" variant="primary" id="login-submit-btn" %}
-  </form>
+<section class="section">
+  <div class="container auth-wrap">
+    <div class="card gold-top-card">
+      <span class="eyebrow">Account Access</span>
+      <h1>Welcome <span class="em">back</span></h1>
+      <p class="muted" style="margin-bottom: 1.75rem;">
+        Sign in with your username or email to continue to your learning panel.
+      </p>
+
+      <form id="jwt-login-form" novalidate>
+        <div class="form-field">
+          <label for="login-username" class="form-label">Username or email</label>
+          <input id="login-username" name="username" type="text" class="form-input" autocomplete="username" autocapitalize="none" required />
+        </div>
+
+        <div class="form-field">
+          <div class="form-label-row">
+            <label for="login-password" class="form-label">Password</label>
+            <button type="button" class="btn-text-link" style="font-size: 11px;" onclick="toggleLoginPassword(this)">Show</button>
+          </div>
+          <input id="login-password" name="password" type="password" class="form-input" autocomplete="current-password" required />
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; gap: 0.75rem;">
+          <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.88rem; cursor: pointer;">
+            <input id="login-remember" type="checkbox" checked />
+            <span>Remember me</span>
+          </label>
+          <a href="{% url 'forgot_password' %}" class="btn-text-link" style="font-size: 0.85rem;">Forgot password?</a>
+        </div>
+
+        <p id="login-error" class="form-error hidden" role="alert" style="margin-bottom: 1rem;"></p>
+
+        {% include "components/button.html" with label="Sign In" type="submit" variant="primary" size="lg" full=True id="login-submit-btn" %}
+      </form>
+
+      <p class="muted" style="text-align: center; margin-top: 1.5rem; margin-bottom: 0; font-size: 0.92rem;">
+        New to CompSciTrail?
+        <a id="login-to-register" href="{% url 'register' %}" class="btn-text-link">Create account</a>
+      </p>
+    </div>
+  </div>
 </section>
 {% endblock %}
 
 {% block extra_js %}
 <script>
+  function toggleLoginPassword(btn) {
+    const input = document.getElementById("login-password");
+    const hidden = input.type === "password";
+    input.type = hidden ? "text" : "password";
+    btn.textContent = hidden ? "Hide" : "Show";
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    if (AuthHelper.isAuthenticated()) {
+      AuthHelper.redirectAfterAuth("/panel/");
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const next = params.get("next");
+    if (next) {
+      const regLink = document.getElementById("login-to-register");
+      if (regLink) regLink.href = "{% url 'register' %}?next=" + encodeURIComponent(next);
+    }
+    const ident = params.get("identifier");
+    if (ident) {
+      document.getElementById("login-username").value = ident;
+    }
+  });
+
   document.getElementById("jwt-login-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     const errorEl = document.getElementById("login-error");
     const submitBtn = document.getElementById("login-submit-btn");
+    const rememberMe = document.getElementById("login-remember").checked;
     errorEl.classList.add("hidden");
-    submitBtn.disabled = true;
+    LoaderHelper.setLoading(submitBtn, true, "Logging in...");
 
     try {
-      const username = document.getElementById("login-username").value;
+      const username = document.getElementById("login-username").value.trim();
       const password = document.getElementById("login-password").value;
-      await AuthHelper.login(username, password);
-      const nextParam = new URLSearchParams(window.location.search).get("next");
-      const safeNext = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
-        ? nextParam
-        : "{% url 'home' %}";
-      window.location.href = safeNext;
+      await AuthHelper.login(username, password, rememberMe);
+      LoaderHelper.showOverlay("Signing you in...");
+      AuthHelper.redirectAfterAuth(AuthHelper.getSafeNext("/panel/"));
     } catch (err) {
+      if (err.status === 429 && typeof toast !== "undefined") {
+        toast.warning(`Too many attempts. Try again in ${err.retryAfter || 60}s.`);
+      }
       errorEl.textContent = err.message;
       errorEl.classList.remove("hidden");
     } finally {
-      submitBtn.disabled = false;
+      LoaderHelper.setLoading(submitBtn, false);
     }
   });
 </script>

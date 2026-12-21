@@ -1,0 +1,50 @@
+{% extends "web_admin/base_admin.html" %}
+
+{% block title %}Site Settings — Web Admin — CompSciTrail{% endblock %}
+
+{% block admin_content %}
+<div class="section-head section-head--row">
+  <div>
+    <span class="eyebrow">Dynamic Front End</span>
+    <h1>Site <span class="em">settings</span></h1>
+  </div>
+  <a href="{% url 'home' %}" target="_blank" class="btn btn-secondary btn--md">View Live Home</a>
+</div>
+
+<form id="site-settings-form" class="card">
+  <div id="settings-fields-grid" class="profile-grid">
+    <div class="skeleton" style="width:70%;"></div>
+  </div>
+  <div style="margin-top:1.5rem;">
+    <button type="submit" class="btn btn-primary btn--lg">Save Settings</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", async function () {
+    const grid = document.getElementById("settings-fields-grid");
+    const data = await AdminApi.getSettings();
+    const items = data.results || [];
+    grid.innerHTML = items.map(function (s) {
+      const val = typeof s.value === "boolean" ? (s.value ? "true" : "false") : String(s.value ?? "");
+      return `<div class="form-field">
+        <label class="form-label" for="set-${s.key}">${UIHelper.escapeHtml(s.key.replace(/_/g, " "))} (${s.group})</label>
+        <input id="set-${s.key}" name="${s.key}" class="form-input" value="${UIHelper.escapeHtml(val)}" />
+      </div>`;
+    }).join("");
+
+    document.getElementById("site-settings-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const raw = Object.fromEntries(new FormData(e.target).entries());
+      Object.keys(raw).forEach(function (k) {
+        if (raw[k] === "true") raw[k] = true;
+        else if (raw[k] === "false") raw[k] = false;
+      });
+      await AdminApi.saveSettings(raw);
+      UIHelper.showToast("Site settings saved and live.", "success");
+    });
+  });
+</script>
+{% endblock %}

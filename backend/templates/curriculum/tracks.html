@@ -1,35 +1,95 @@
 {% extends "base.html" %}
 
 {% block title %}Curriculum — CompSciTrail{% endblock %}
+{% block meta_description %}Explore Computing Science tracks and numbered topics in CompSciTrail.{% endblock %}
 
 {% block content %}
-<section>
-  <h1>Curriculum Tracks</h1>
-  <div class="table-wrapper">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Track</th>
-          <th>Slug</th>
-          <th>Description</th>
-          <th>Topics</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for track in tracks %}
-        <tr>
-          <td>{{ track.title }}</td>
-          <td><code>{{ track.slug }}</code></td>
-          <td>{{ track.description|default:"—" }}</td>
-          <td>{{ track.topics.count }}</td>
-        </tr>
-        {% empty %}
-        <tr>
-          <td colspan="4" class="empty-cell">No curriculum tracks yet.</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+<section class="section">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span aria-hidden="true">/</span>
+      <span>Curriculum</span>
+    </nav>
+
+    <div class="section-head">
+      <h1>Explore the <span class="em">curriculum</span></h1>
+      <p class="muted" style="max-width: 600px;">
+        Browse structured Computing Science tracks. Expand any track to inspect its ordered topics.
+      </p>
+    </div>
+
+    <div class="chip-row" role="group" aria-label="Filter tracks">
+      <button type="button" class="chip is-active" data-filter="all">All Tracks</button>
+      <button type="button" class="chip" data-filter="with-topics">With Topics</button>
+    </div>
+
+    <div id="curriculum-grid" class="tracks-grid" aria-live="polite">
+      {% for track in tracks %}
+      <article class="card card--interactive track-card" data-topics="{{ track.topics.count }}">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <span class="badge badge--accent">Track {{ track.order|default:forloop.counter }}</span>
+          <span class="muted" style="font-size: 12px;">{{ track.topics.count }} topic{{ track.topics.count|pluralize }}</span>
+        </div>
+        <h3>{{ track.title }}</h3>
+        <p class="muted">{{ track.description|default:"Foundational modules and guided exercises." }}</p>
+
+        <button
+          type="button"
+          class="accordion-btn"
+          aria-expanded="false"
+          onclick="toggleTrackTopics(this)"
+        >
+          <span>View Topics</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+
+        <ul class="topic-list hidden">
+          {% for topic in track.topics.all %}
+          <li class="topic-item">
+            <span><strong>0{{ forloop.counter }}</strong> &nbsp; {{ topic.title }}</span>
+            <span class="badge">Core</span>
+          </li>
+          {% empty %}
+          <li class="muted" style="font-size: 0.88rem;">No topics added yet.</li>
+          {% endfor %}
+        </ul>
+      </article>
+      {% empty %}
+      <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 3.5rem 1.5rem;">
+        <h2>No <span class="em">tracks</span> available yet</h2>
+        <p class="muted" style="margin: 0;">Curriculum tracks added by staff will appear here automatically.</p>
+      </div>
+      {% endfor %}
+    </div>
   </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function toggleTrackTopics(btn) {
+    const list = btn.nextElementSibling;
+    const expanded = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", String(!expanded));
+    list.classList.toggle("hidden", expanded);
+  }
+
+  document.querySelectorAll(".chip[data-filter]").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      document.querySelectorAll(".chip[data-filter]").forEach(function (c) {
+        c.classList.remove("is-active");
+      });
+      chip.classList.add("is-active");
+      const mode = chip.getAttribute("data-filter");
+      document.querySelectorAll(".track-card").forEach(function (card) {
+        const count = Number(card.getAttribute("data-topics") || 0);
+        const show = mode === "all" || count > 0;
+        card.classList.toggle("hidden", !show);
+      });
+    });
+  });
+</script>
 {% endblock %}

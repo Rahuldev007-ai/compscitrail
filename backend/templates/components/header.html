@@ -1,19 +1,141 @@
 <header class="site-header">
-  <div class="header-inner">
-    <div class="header-left">
-      <a href="{% url 'home' %}" class="brand">CompSciTrail</a>
-      <nav class="nav-links">
-        <a href="{% url 'home' %}" class="nav-link {% if active_nav == 'home' %}active{% endif %}">Public Site</a>
-        <a href="{% url 'curriculum' %}" class="nav-link {% if active_nav == 'curriculum' %}active{% endif %}">Curriculum</a>
-        <a href="{% url 'panel_dashboard' %}" class="nav-link {% if active_nav == 'panel' %}active{% endif %}">User Panel</a>
-        <a href="{% url 'web_admin_dashboard' %}" class="nav-link {% if active_nav == 'web_admin' %}active{% endif %}">Web Admin</a>
-      </nav>
-    </div>
-    <div class="header-right" id="auth-header-slot">
-      <a href="{% url 'login' %}" class="btn btn-primary" id="nav-login-btn">Sign In</a>
-      <button type="button" class="btn btn-secondary hidden" id="nav-logout-btn" onclick="AuthHelper.logoutAndRedirect()">
-        Log Out
+  <div class="container header-inner">
+    <a href="{% url 'home' %}" class="brand" aria-label="CompSciTrail Home">
+      CompSci<span class="em">Trail</span>
+    </a>
+
+    <nav class="nav-center" aria-label="Primary navigation">
+      <a href="{% url 'home' %}" class="nav-link {% if active_nav == 'home' %}active{% endif %}">Home</a>
+      <a href="{% url 'curriculum' %}" class="nav-link {% if active_nav == 'curriculum' %}active{% endif %}">Curriculum</a>
+      <a href="{% url 'guides_list' %}" class="nav-link {% if active_nav == 'guides' %}active{% endif %}">Guides</a>
+      <a href="{% url 'resources' %}" class="nav-link {% if active_nav == 'resources' %}active{% endif %}">Resources</a>
+      <a href="{% url 'about' %}" class="nav-link {% if active_nav == 'about' %}active{% endif %}">About</a>
+      <a href="{% url 'contact' %}" class="nav-link {% if active_nav == 'contact' %}active{% endif %}">Contact</a>
+    </nav>
+
+    <div class="header-actions" id="auth-header-slot">
+      <a href="{% url 'search' %}" class="icon-btn" aria-label="Search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </a>
+
+      <!-- Logged-out state -->
+      <a href="{% url 'login' %}" id="nav-login-btn" class="nav-link guest-only">Log in</a>
+      <a href="{% url 'register' %}" class="btn btn-primary btn--sm guest-only">Get started</a>
+
+      <!-- Logged-in avatar initials menu -->
+      <div class="avatar-menu auth-only hidden">
+        <button
+          type="button"
+          id="avatar-menu-trigger"
+          class="avatar-trigger"
+          aria-expanded="false"
+          aria-haspopup="true"
+          onclick="toggleAvatarMenu()"
+        >
+          <img id="header-avatar-img" src="" alt="" class="hidden" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />
+          <span id="header-avatar-initials">CS</span>
+        </button>
+        <div id="avatar-dropdown" class="avatar-dropdown hidden" role="menu">
+          <a href="{% url 'panel_dashboard' %}" class="avatar-dropdown__item" role="menuitem">Panel</a>
+          <a href="{% url 'panel_profile' %}" class="avatar-dropdown__item" role="menuitem">Profile</a>
+          <a id="header-web-admin-link" href="{% url 'web_admin_dashboard' %}" class="avatar-dropdown__item hidden" role="menuitem">Web Admin</a>
+          <button
+            type="button"
+            id="nav-logout-btn"
+            class="avatar-dropdown__item"
+            role="menuitem"
+            onclick="AuthHelper.logoutAndRedirect()"
+          >
+            Log out
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="mobile-menu-open"
+        class="hamburger-btn"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="7" x2="21" y2="7" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="17" x2="21" y2="17" />
+        </svg>
       </button>
     </div>
   </div>
+
+  <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true" role="dialog" aria-label="Mobile Navigation">
+    <div class="mobile-drawer__top">
+      <a href="{% url 'home' %}" class="brand">CompSci<span class="em">Trail</span></a>
+      <button type="button" id="mobile-menu-close" class="dialog-close" aria-label="Close menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <nav class="mobile-drawer__nav" aria-label="Mobile links">
+      <a href="{% url 'home' %}" class="mobile-drawer__link {% if active_nav == 'home' %}active{% endif %}">Home</a>
+      <a href="{% url 'curriculum' %}" class="mobile-drawer__link {% if active_nav == 'curriculum' %}active{% endif %}">Curriculum</a>
+      <a href="{% url 'guides_list' %}" class="mobile-drawer__link {% if active_nav == 'guides' %}active{% endif %}">Guides</a>
+      <a href="{% url 'resources' %}" class="mobile-drawer__link {% if active_nav == 'resources' %}active{% endif %}">Resources</a>
+      <a href="{% url 'roadmap' %}" class="mobile-drawer__link {% if active_nav == 'roadmap' %}active{% endif %}">Roadmap</a>
+      <a href="{% url 'about' %}" class="mobile-drawer__link {% if active_nav == 'about' %}active{% endif %}">About</a>
+      <a href="{% url 'contact' %}" class="mobile-drawer__link {% if active_nav == 'contact' %}active{% endif %}">Contact</a>
+      <a href="{% url 'panel_dashboard' %}" class="mobile-drawer__link auth-only hidden">Panel</a>
+      <a href="{% url 'panel_profile' %}" class="mobile-drawer__link auth-only hidden">Profile</a>
+      <a href="{% url 'login' %}" class="mobile-drawer__link guest-only">Log in</a>
+      <a href="{% url 'register' %}" class="btn btn-primary btn--md guest-only">Get started</a>
+      <button type="button" class="btn btn-secondary btn--md auth-only hidden" onclick="AuthHelper.logoutAndRedirect()">Log out</button>
+    </nav>
+  </div>
 </header>
+<script>
+  function toggleAvatarMenu() {
+    const dd = document.getElementById("avatar-dropdown");
+    const btn = document.getElementById("avatar-menu-trigger");
+    if (!dd || !btn) return;
+    const isHidden = dd.classList.contains("hidden");
+    dd.classList.toggle("hidden", !isHidden);
+    btn.setAttribute("aria-expanded", String(isHidden));
+  }
+
+  function applyHeaderProfile(me) {
+    if (!me) return;
+    const img = document.getElementById("header-avatar-img");
+    const initEl = document.getElementById("header-avatar-initials");
+    if (img && initEl) {
+      if (me.avatar_url) {
+        img.src = me.avatar_url;
+        img.classList.remove("hidden");
+        initEl.classList.add("hidden");
+      } else {
+        img.classList.add("hidden");
+        const name = (me.display_name || me.username || "CS").trim();
+        const initials = name.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
+        initEl.textContent = initials || "CS";
+        initEl.classList.remove("hidden");
+      }
+    }
+    const adminLink = document.getElementById("header-web-admin-link");
+    if (adminLink && me.is_staff) adminLink.classList.remove("hidden");
+  }
+
+  window.addEventListener("profile:updated", function (e) {
+    applyHeaderProfile(e.detail);
+  });
+
+  document.addEventListener("DOMContentLoaded", async function () {
+    if (typeof AuthHelper === "undefined" || !AuthHelper.isAuthenticated()) return;
+    try {
+      const me = await ApiHelper.get("/api/accounts/me/");
+      applyHeaderProfile(me);
+    } catch (_) {}
+  });
+</script>

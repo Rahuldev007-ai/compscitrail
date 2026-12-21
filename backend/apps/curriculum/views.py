@@ -1,3 +1,4 @@
+from django.db.models import Prefetch
 from django.shortcuts import render
 from rest_framework import viewsets
 
@@ -8,7 +9,10 @@ from .serializers import TopicSerializer, TrackSerializer
 
 def curriculum_page_view(request):
     """Render the curriculum tracks page."""
-    tracks = Track.objects.prefetch_related("topics").all()
+    published_topics = Topic.objects.filter(is_published=True, is_deleted=False)
+    tracks = Track.objects.filter(is_published=True, is_deleted=False).prefetch_related(
+        Prefetch("topics", queryset=published_topics)
+    )
     return render(
         request,
         "curriculum/tracks.html",
@@ -19,7 +23,9 @@ def curriculum_page_view(request):
 class TrackViewSet(viewsets.ModelViewSet):
     """Curriculum tracks endpoint."""
 
-    queryset = Track.objects.prefetch_related("topics").all()
+    queryset = Track.objects.filter(is_published=True, is_deleted=False).prefetch_related(
+        Prefetch("topics", queryset=Topic.objects.filter(is_published=True, is_deleted=False))
+    )
     serializer_class = TrackSerializer
     permission_classes = (IsAdminOrReadOnly,)
 
@@ -27,6 +33,6 @@ class TrackViewSet(viewsets.ModelViewSet):
 class TopicViewSet(viewsets.ModelViewSet):
     """Curriculum topics endpoint."""
 
-    queryset = Topic.objects.select_related("track").all()
+    queryset = Topic.objects.filter(is_published=True, is_deleted=False).select_related("track")
     serializer_class = TopicSerializer
     permission_classes = (IsAdminOrReadOnly,)

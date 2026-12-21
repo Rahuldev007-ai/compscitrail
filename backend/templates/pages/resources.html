@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Resources — CompSciTrail{% endblock %}
+{% block meta_description %}Curated Computing Science cheat sheets, tools, books, practice sites, and video lectures.{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% include "components/breadcrumb.html" with current="Resources" %}
+
+    <div class="section-head">
+      <span class="eyebrow">Curated Directory</span>
+      <h1>Your computing <span class="em">toolkit</span></h1>
+      <p class="muted" style="max-width: 600px;">
+        Hand-picked references, visualizers, textbooks, and practice platforms organized by format and level.
+      </p>
+    </div>
+
+    <div class="directory-layout">
+      <!-- Left Sticky Category Sidebar -->
+      <aside class="directory-sidebar" aria-label="Resource categories">
+        <div class="card" style="padding: 1.25rem;">
+          <span class="eyebrow">Categories</span>
+          <div class="sidebar-filter-list">
+            <button type="button" class="sidebar-filter-btn is-active" data-type="all">All Resources</button>
+            {% for val, label in resource_types %}
+            <button type="button" class="sidebar-filter-btn" data-type="{{ val }}">{{ label }}</button>
+            {% endfor %}
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Resource List -->
+      <div>
+        <div class="directory-toolbar">
+          <input
+            type="search"
+            id="resource-search"
+            class="form-input"
+            placeholder="Search toolkit..."
+            aria-label="Search resources"
+          />
+          <select id="resource-level" class="form-input" aria-label="Filter by level" style="max-width: 180px;">
+            <option value="all">All Levels</option>
+            {% for val, label in levels %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div id="resource-list" class="resource-rows">
+          {% for r in resources %}
+          <article
+            class="card resource-row"
+            data-type="{{ r.type }}"
+            data-level="{{ r.level }}"
+            data-text="{{ r.title|lower }} {{ r.description|lower }}"
+          >
+            <div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <span class="badge badge--accent">{{ r.get_type_display }}</span>
+                <span class="badge">{{ r.get_level_display }}</span>
+                {% if r.is_featured %}<span class="badge badge--success">Featured</span>{% endif %}
+              </div>
+              <h3 style="margin-bottom: 0.35rem;">{{ r.title }}</h3>
+              <p class="muted" style="margin: 0; font-size: 0.92rem;">{{ r.description }}</p>
+            </div>
+            <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn--sm">
+              Open
+            </a>
+          </article>
+          {% empty %}
+          <div class="card" style="text-align: center; padding: 3rem;">
+            <h3>No <span class="em">resources</span> yet</h3>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div id="resource-empty" class="card hidden" style="text-align: center; padding: 3rem;">
+          <h3>No <span class="em">matching</span> resources</h3>
+          <p class="muted" style="margin: 0;">Try adjusting your search or category filter.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    PagesHelper.initResourceFilters();
+  });
+</script>
+{% endblock %}

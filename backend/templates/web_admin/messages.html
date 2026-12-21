@@ -1,0 +1,96 @@
+{% extends "web_admin/base_admin.html" %}
+
+{% block title %}Messages Inbox — Web Admin — CompSciTrail{% endblock %}
+
+{% block admin_content %}
+<div class="section-head section-head--row">
+  <div>
+    <span class="eyebrow">Communications</span>
+    <h1>Messages <span class="em">inbox</span></h1>
+  </div>
+  <select id="msg-subject-filter" class="form-input" style="max-width:220px;" onchange="MessagesAdmin.load()">
+    <option value="">All Subjects</option>
+    {% for val, label in subjects %}
+    <option value="{{ val }}">{{ label }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div class="inbox-split">
+  <div id="inbox-list">
+    <div class="card"><div class="skeleton" style="width:70%;"></div></div>
+  </div>
+
+  <div id="inbox-detail" class="card">
+    <p class="muted" style="margin:0;">Select a message on the left to inspect and respond.</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+  const MessagesAdmin = (function () {
+    let messages = [];
+    let selectedId = null;
+
+    function select(id) {
+      selectedId = id;
+      const msg = messages.find(function (m) { return m.id === id; });
+      document.querySelectorAll(".inbox-item").forEach(function (el) {
+        el.classList.toggle("is-selected", Number(el.getAttribute("data-id")) === id);
+      });
+      if (!msg) return;
+      const detail = document.getElementById("inbox-detail");
+      detail.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+          <span class="badge badge--accent">${UIHelper.escapeHtml(msg.subject)}</span>
+          <span class="muted" style="font-size:12px;">${new Date(msg.created_at).toLocaleString()}</span>
+        </div>
+        <h2>${UIHelper.escapeHtml(msg.name)}</h2>
+        <p class="muted">${UIHelper.escapeHtml(msg.email)}</p>
+        <div style="padding:1.25rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:1rem 0;">
+          <p style="margin:0;white-space:pre-wrap;">${UIHelper.escapeHtml(msg.message)}</p>
+        </div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <a href="mailto:${UIHelper.escapeHtml(msg.email)}?subject=Re: CompSciTrail" class="btn btn-primary btn--sm">Reply by Email</a>
+          <button type="button" class="btn btn-secondary btn--sm" onclick="MessagesAdmin.toggleResolved(${msg.id}, ${!msg.is_resolved})">
+            ${msg.is_resolved ? "Mark Unread" : "Mark Resolved"}
+          </button>
+        </div>
+      `;
+    }
+
+    async function load() {
+      const subj = document.getElementById("msg-subject-filter").value;
+      const qs = subj ? "?subject=" + encodeURIComponent(subj) : "";
+      const data = await AdminApi.getMessages(qs);
+      messages = data.results || data || [];
+      const list = document.getElementById("inbox-list");
+      list.innerHTML = messages.map(function (m) {
+        return `<button type="button" class="inbox-item ${m.id === selectedId ? "is-selected" : ""}" data-id="${m.id}" onclick="MessagesAdmin.select(${m.id})">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.35rem;">
+            <strong>${UIHelper.escapeHtml(m.name)}</strong>
+            <span class="badge ${m.is_resolved ? "" : "badge--accent"}">${m.is_resolved ? "Resolved" : "Unread"}</span>
+          </div>
+          <div class="muted" style="font-size:0.85rem;">${UIHelper.escapeHtml(m.message.slice(0, 72))}</div>
+        </button>`;
+      }).join("") || '<div class="card"><p class="muted">No messages yet.</p></div>';
+    }
+
+    async function toggleResolved(id, nextVal) {
+      await AdminApi.patchMessage(id, { is_resolved: nextVal });
+      UIHelper.showToast("Message updated.", "success");
+      await load();
+      select(id);
+    }
+
+    RealtimeEngine.subscribe(function () {
+      load();
+    });
+
+    return { init: load, load, select, toggleResolved };
+  })();
+
+  document.addEventListener("DOMContentLoaded", MessagesAdmin.init);
+</script>
+{% endblock %}

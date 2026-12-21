@@ -1,0 +1,39 @@
+{
+  "countries": [
+    "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Argentina", "Armenia", "Australia",
+    "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium",
+    "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei",
+    "Bulgaria", "Burkina Faso", "Burundi", "Cambodia", "Cameroon", "Canada", "Cape Verde", "Chile",
+    "China", "Colombia", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czech Republic", "Denmark",
+    "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Estonia", "Ethiopia", "Fiji", "Finland",
+    "France", "Georgia", "Germany", "Ghana", "Greece", "Guatemala", "Honduras", "Hungary", "Iceland",
+    "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan",
+    "Kazakhstan", "Kenya", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lithuania", "Luxembourg",
+    "Madagascar", "Malaysia", "Maldives", "Malta", "Mauritius", "Mexico", "Moldova", "Monaco",
+    "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nepal", "Netherlands",
+    "New Zealand", "Nicaragua", "Nigeria", "North Macedonia", "Norway", "Oman", "Pakistan", "Panama",
+    "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda",
+    "Saudi Arabia", "Senegal", "Serbia", "Singapore", "Slovakia", "Slovenia", "South Africa",
+    "South Korea", "Spain", "Sri Lanka", "Sudan", "Sweden", "Switzerland", "Taiwan", "Tanzania",
+    "Thailand", "Trinidad and Tobago", "Tunisia", "Turkey", "Uganda", "Ukraine", "United Arab Emirates",
+    "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Venezuela", "Vietnam", "Zambia", "Zimbabwe"
+  ],
+  "cities": [
+    "London", "New York", "San Francisco", "Toronto", "Bengaluru", "Mumbai", "Delhi", "Singapore",
+    "Berlin", "Paris", "Tokyo", "Sydney", "Melbourne", "Amsterdam", "Dublin", "Zurich", "Austin", "Seattle"
+  ],
+  "institutions": [
+    "Self-Taught / Independent", "MIT OpenCourseWare", "Stanford University", "University of Oxford",
+    "University of Cambridge", "ETH Zurich", "IIT Bombay", "IIT Delhi", "University of Toronto",
+    "National University of Singapore", "Coursera / edX", "Community College", "High School"
+  ],
+  "skills": [
+    "Python", "Django", "DRF", "JavaScript", "React", "Node.js", "SQL", "PostgreSQL", "Git",
+    "Algorithms", "Data Structures", "Networks", "Linux", "OOP", "Testing", "REST APIs",
+    "HTML/CSS", "Java", "C++", "Machine Learning"
+  ],
+  "interests": [
+    "Backend Systems", "Algorithms", "Databases", "Web Architecture", "Distributed Systems",
+    "Open Source", "Security", "Compilers", "Cloud Infrastructure", "Machine Learning"
+  ]
+}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Learning Roadmap — CompSciTrail{% endblock %}
+{% block meta_description %}Interactive Computing Science learning roadmap from Basics to Capstone Projects.{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% include "components/breadcrumb.html" with current="Roadmap" %}
+
+    <div class="section-head">
+      <span class="eyebrow">Visual Path</span>
+      <h1>Choose your <span class="em">path</span></h1>
+      <p class="muted" style="max-width: 600px;">
+        Click any milestone node to inspect what you will learn and jump to related curriculum tracks.
+      </p>
+    </div>
+
+    <div class="roadmap-track" role="list">
+      {% for node in nodes %}
+      <button
+        type="button"
+        class="roadmap-node"
+        role="listitem"
+        data-node-title="{{ node.title }}"
+        data-node-step="{{ node.step }}"
+        data-node-summary="{{ node.summary }}"
+        onclick="PagesHelper.openRoadmapDrawer(this)"
+      >
+        <span class="roadmap-step">{{ node.step }}</span>
+        <span class="roadmap-title">{{ node.title }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Roadmap Side Drawer -->
+<aside id="roadmap-drawer" class="roadmap-drawer" aria-hidden="true" role="dialog" aria-label="Roadmap Node Details">
+  <div class="dialog-header">
+    <div>
+      <span id="drawer-step" class="eyebrow">01</span>
+      <h2 id="drawer-title" style="margin: 0;">Basics</h2>
+    </div>
+    <button type="button" class="dialog-close" aria-label="Close drawer" onclick="PagesHelper.closeRoadmapDrawer()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M18 6L6 18M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+  <p id="drawer-summary" class="muted" style="margin-bottom: 1.75rem;"></p>
+  <span class="eyebrow">Related Curriculum Tracks</span>
+  <div id="drawer-tracks" style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem;"></div>
+</aside>
+<div id="roadmap-backdrop" class="drawer-backdrop hidden" onclick="PagesHelper.closeRoadmapDrawer()"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.ROADMAP_TRACKS = {{ tracks_json|safe }};
+</script>
+{% endblock %}

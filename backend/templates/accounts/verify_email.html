@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Email — CompSciTrail{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container auth-wrap">
+    <div class="card" style="text-align: center;">
+      {% if verified %}
+      <span class="eyebrow">Verified</span>
+      <h1>Email <span class="em">confirmed</span></h1>
+      <p class="muted">Your account is now active. You may sign in below.</p>
+      <a href="{% url 'login' %}" class="btn btn-primary btn--md">Log in</a>
+      {% else %}
+      <span class="eyebrow">Invalid Link</span>
+      <h1>Verification <span class="em">expired</span></h1>
+      <p class="muted">This verification link is invalid or has expired.</p>
+      <a href="{% url 'home' %}" class="btn btn-secondary btn--md">Return Home</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

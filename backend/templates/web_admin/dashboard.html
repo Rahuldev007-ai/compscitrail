@@ -1,67 +1,240 @@
-{% extends "base.html" %}
+{% extends "web_admin/base_admin.html" %}
 
-{% block title %}Web Admin — CompSciTrail{% endblock %}
+{% block title %}Overview — Web Admin — CompSciTrail{% endblock %}
 
-{% block content %}
-<section>
-  <div class="page-header-row">
-    <div>
-      <h1>Web Admin</h1>
-      <p class="muted">Staff overview of CompSciTrail users, announcements, and curriculum.</p>
+{% block admin_content %}
+<div class="section-head section-head--row" style="margin-bottom: 1.5rem;">
+  <div>
+    <span class="eyebrow">Real-Time Command</span>
+    <h1>Good evening, <span class="em">Admin</span></h1>
+  </div>
+  <div class="chip-row" style="margin-bottom: 0;" role="group" aria-label="Traffic range">
+    <button type="button" class="chip is-active" data-range="today" onclick="OverviewPage.setRange('today', this)">Today</button>
+    <button type="button" class="chip" data-range="7d" onclick="OverviewPage.setRange('7d', this)">7D</button>
+    <button type="button" class="chip" data-range="30d" onclick="OverviewPage.setRange('30d', this)">30D</button>
+    <button type="button" class="chip" data-range="12m" onclick="OverviewPage.setRange('12m', this)">12M</button>
+  </div>
+</div>
+
+<!-- Row 1: 6 KPI Cards -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <span class="eyebrow">Visitors Today</span>
+    <div id="kpi-visitors" class="kpi-value">0</div>
+    <div class="kpi-delta">Unique sessions</div>
+  </div>
+  <div class="kpi-card">
+    <span class="eyebrow">Page Views</span>
+    <div id="kpi-views" class="kpi-value">0</div>
+    <div id="kpi-views-pct" class="kpi-delta">—</div>
+  </div>
+  <div class="kpi-card">
+    <span class="eyebrow">Active Now</span>
+    <div id="kpi-active" class="kpi-value">0</div>
+    <div class="kpi-delta">Last 5 min</div>
+  </div>
+  <div class="kpi-card">
+    <span class="eyebrow">New Users</span>
+    <div id="kpi-users" class="kpi-value">0</div>
+    <div class="kpi-delta">Last 7 days</div>
+  </div>
+  <div class="kpi-card">
+    <span class="eyebrow">Messages Unread</span>
+    <div id="kpi-messages" class="kpi-value">0</div>
+    <div class="kpi-delta">Inbox queue</div>
+  </div>
+  <div class="kpi-card">
+    <span class="eyebrow">Avg Session</span>
+    <div id="kpi-session" class="kpi-value">0s</div>
+    <div class="kpi-delta">Dwell time</div>
+  </div>
+</div>
+
+<!-- Row 2: Traffic Chart + Devices Doughnut -->
+<div class="admin-grid-2-1">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h2 style="margin:0;">Traffic <span class="em">overview</span></h2>
+      <span class="muted" style="font-size:12px;">Views vs Unique Visitors</span>
     </div>
-    <a href="{% url 'web_admin_users' %}" class="btn btn-primary">Manage Users</a>
+    <div class="chart-box"><canvas id="overview-traffic-chart"></canvas></div>
   </div>
 
-  <div id="admin-auth-warning" class="hidden" style="margin-bottom: 1rem;">
-    <p class="form-error">
-      Staff sign-in required. <a href="{% url 'login' %}?next=/web-admin/">Sign in</a> to view admin metrics.
-    </p>
+  <div class="card">
+    <h2 style="margin-bottom:1rem;">Devices</h2>
+    <div class="chart-box"><canvas id="overview-devices-chart"></canvas></div>
+  </div>
+</div>
+
+<!-- Row 3: Top Pages + Live Feed + Heatmap -->
+<div class="admin-grid-3">
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Top <span class="em">pages</span></h3>
+    <div class="chart-box"><canvas id="overview-pages-chart"></canvas></div>
   </div>
 
-  <div class="table-wrapper">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Metric</th>
-          <th>Count</th>
-        </tr>
-      </thead>
-      <tbody id="admin-overview-rows">
-        <tr>
-          <td colspan="2" class="empty-cell">Loading overview...</td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">Live <span class="em">feed</span></h3>
+    <div id="overview-live-feed" class="live-feed-list">
+      <div class="skeleton" style="width:80%;"></div>
+    </div>
   </div>
 
-  {% include "components/dialog.html" with id="admin-dialog" title="Web Admin Notice" %}
-</section>
+  <div class="card">
+    <h3 style="margin-bottom:0.5rem;">Visitor <span class="em">heatmap</span></h3>
+    <p class="muted" style="font-size:12px;margin-bottom:1rem;">Hour &times; Weekday (Last 30 days)</p>
+    <div id="overview-heatmap" class="heatmap-grid" aria-label="Hourly visitor heatmap"></div>
+  </div>
+</div>
+
+<!-- Row 4: Recent Users + Recent Messages + System Health -->
+<div class="admin-grid-3">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3 style="margin:0;">Recent <span class="em">users</span></h3>
+      <a href="{% url 'web_admin_users' %}" class="btn-text-link">All</a>
+    </div>
+    <div id="overview-recent-users" class="live-feed-list"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3 style="margin:0;">Recent <span class="em">messages</span></h3>
+      <a href="{% url 'web_admin_messages' %}" class="btn-text-link">Inbox</a>
+    </div>
+    <div id="overview-recent-messages" class="live-feed-list"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem;">System <span class="em">health</span></h3>
+    <dl class="contact-details" style="margin-top:0;">
+      <div><dt>Database</dt><dd id="sys-db" style="color:var(--ink);">Checking...</dd></div>
+      <div><dt>API Latency</dt><dd id="sys-latency" style="color:var(--ink);">—</dd></div>
+      <div><dt>Django Version</dt><dd id="sys-django" style="color:var(--ink);">—</dd></div>
+    </dl>
+  </div>
+</div>
 {% endblock %}
 
-{% block extra_js %}
+{% block admin_js %}
 <script>
-  document.addEventListener("DOMContentLoaded", async function () {
-    const tbody = document.getElementById("admin-overview-rows");
-    const warning = document.getElementById("admin-auth-warning");
+  const OverviewPage = (function () {
+    let currentRange = "7d";
 
-    if (!AuthHelper.isAuthenticated()) {
-      warning.classList.remove("hidden");
-      tbody.innerHTML = '<tr><td colspan="2" class="empty-cell">Sign in required.</td></tr>';
-      return;
+    async function loadTraffic(range) {
+      try {
+        const t = await AdminApi.getTraffic(range);
+        AdminCharts.renderTrafficChart("overview-traffic-chart", t.series || []);
+      } catch (_) {}
     }
 
-    try {
-      const data = await ApiHelper.get("/api/web-admin/overview/");
-      tbody.innerHTML = `
-        <tr><td>Users</td><td>${data.users_count}</td></tr>
-        <tr><td>Announcements</td><td>${data.announcements_count}</td></tr>
-        <tr><td>Curriculum Tracks</td><td>${data.tracks_count}</td></tr>
-        <tr><td>Curriculum Topics</td><td>${data.topics_count}</td></tr>
-      `;
-    } catch (err) {
-      warning.classList.remove("hidden");
-      tbody.innerHTML = `<tr><td colspan="2" class="form-error">${err.message}</td></tr>`;
+    function renderHeatmap(cells) {
+      const container = document.getElementById("overview-heatmap");
+      if (!container) return;
+      const map = {};
+      let max = 1;
+      (cells || []).forEach(function (c) {
+        const key = c.weekday + "-" + c.hour;
+        map[key] = c.count;
+        if (c.count > max) max = c.count;
+      });
+      let html = "";
+      for (let wd = 1; wd <= 7; wd += 1) {
+        for (let hr = 0; hr < 24; hr += 1) {
+          const val = map[wd + "-" + hr] || 0;
+          const alpha = val ? Math.max(0.18, val / max) : 0;
+          const bg = val ? `rgba(168,134,79,${alpha.toFixed(2)})` : "var(--surface-alt)";
+          html += `<div class="heat-cell" style="background:${bg};" title="Day ${wd} Hour ${hr}: ${val} views"></div>`;
+        }
+      }
+      container.innerHTML = html;
     }
-  });
+
+    async function loadOverview() {
+      if (!AuthHelper.isAuthenticated()) {
+        window.location.href = "{% url 'login' %}?next=/web-admin/";
+        return;
+      }
+      try {
+        const [ov, users, msgs] = await Promise.all([
+          AdminApi.getOverview(),
+          AdminApi.getUsers("?page_size=5"),
+          AdminApi.getMessages("?page_size=5"),
+        ]);
+
+        const k = ov.kpis || {};
+        RealtimeEngine.countUp(document.getElementById("kpi-visitors"), k.visitors_today || 0);
+        RealtimeEngine.countUp(document.getElementById("kpi-views"), k.views_today || 0);
+        RealtimeEngine.countUp(document.getElementById("kpi-active"), k.active_now || 0);
+        RealtimeEngine.countUp(document.getElementById("kpi-users"), k.new_users || 0);
+        RealtimeEngine.countUp(document.getElementById("kpi-messages"), k.unread_messages || 0);
+        document.getElementById("kpi-session").textContent = (k.avg_session_sec || 0) + "s";
+        document.getElementById("kpi-views-pct").textContent = (k.views_change_pct >= 0 ? "+" : "") + (k.views_change_pct || 0) + "% vs yesterday";
+
+        const devs = ov.devices || [];
+        AdminCharts.renderDoughnut(
+          "overview-devices-chart",
+          devs.map(function (d) { return d.device_type; }),
+          devs.map(function (d) { return d.count; })
+        );
+
+        const pages = ov.top_pages || [];
+        AdminCharts.renderBar(
+          "overview-pages-chart",
+          pages.map(function (p) { return p.path; }),
+          pages.map(function (p) { return p.views; }),
+          true
+        );
+
+        renderHeatmap(ov.heatmap || []);
+
+        const sys = ov.system || {};
+        document.getElementById("sys-db").textContent = sys.db_ok ? "Connected (OK)" : "Error";
+        document.getElementById("sys-latency").textContent = (sys.latency_ms || 0) + " ms";
+        document.getElementById("sys-django").textContent = "Django " + (sys.django_version || "");
+
+        const uList = document.getElementById("overview-recent-users");
+        uList.innerHTML = (users.results || []).slice(0, 5).map(function (u) {
+          return `<div class="live-feed-item"><strong>${UIHelper.escapeHtml(u.username)}</strong><span class="badge">${UIHelper.escapeHtml(u.role)}</span></div>`;
+        }).join("") || '<p class="muted">No users yet.</p>';
+
+        const mList = document.getElementById("overview-recent-messages");
+        mList.innerHTML = (msgs.results || []).slice(0, 5).map(function (m) {
+          return `<div class="live-feed-item"><span>${UIHelper.escapeHtml(m.name)}</span><span class="badge ${m.is_resolved ? "" : "badge--accent"}">${m.is_resolved ? "Resolved" : "Unread"}</span></div>`;
+        }).join("") || '<p class="muted">No messages yet.</p>';
+      } catch (err) {
+        UIHelper.showToast(err.message, "error");
+      }
+    }
+
+    RealtimeEngine.subscribe(function (feed) {
+      const list = document.getElementById("overview-live-feed");
+      if (!list) return;
+      const items = (feed.activities || []).slice(0, 8);
+      if (items.length) {
+        list.innerHTML = items.map(function (a) {
+          return `<div class="live-feed-item flash-new">
+            <span>${UIHelper.escapeHtml(a.summary || a.action)}</span>
+            <span class="muted">${new Date(a.created_at).toLocaleTimeString()}</span>
+          </div>`;
+        }).join("");
+      }
+    });
+
+    return {
+      init: function () {
+        loadOverview();
+        loadTraffic(currentRange);
+      },
+      setRange: function (r, btn) {
+        currentRange = r;
+        document.querySelectorAll("[data-range]").forEach(function (b) { b.classList.remove("is-active"); });
+        btn.classList.add("is-active");
+        loadTraffic(r);
+      },
+    };
+  })();
+
+  document.addEventListener("DOMContentLoaded", OverviewPage.init);
 </script>
 {% endblock %}

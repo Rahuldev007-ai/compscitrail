@@ -1,46 +1,239 @@
 {% extends "base.html" %}
 
-{% block title %}Public Site — CompSciTrail{% endblock %}
+{% block title %}CompSciTrail — Computing Science Toolkit{% endblock %}
+{% block meta_description %}Redefining how you learn computing science with structured tracks, curated topics, and calm progress tracking.{% endblock %}
 
 {% block content %}
-<section>
-  <h1>CompSciTrail — Computing Science Toolkit</h1>
-  <p class="muted">Public Website &amp; Curriculum Portal (Django + DRF + PostgreSQL).</p>
+<!-- 1. HERO -->
+<section class="section">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Computing Science Toolkit</span>
+      <h1>{{ site_settings.hero_heading|default:"Redefining how you learn" }} <span class="em">computing science</span></h1>
+      <p class="muted" style="max-width: 520px; font-size: 1.05rem;">
+        {{ site_settings.hero_subtext }}
+      </p>
+      <div class="hero-actions">
+        <a href="{% url 'panel_dashboard' %}" class="btn btn-primary btn--lg" data-track="hero_start">{{ site_settings.hero_primary_cta|default:"Start learning" }}</a>
+        <a href="{% url 'curriculum' %}" class="btn btn-secondary btn--lg" data-track="hero_curriculum">{{ site_settings.hero_secondary_cta|default:"Browse curriculum" }}</a>
+      </div>
+    </div>
 
-  <div class="table-wrapper">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Announcement</th>
-          <th>Summary</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in announcements %}
-        <tr>
-          <td>{{ item.title }}</td>
-          <td>{{ item.summary|default:"—" }}</td>
-          <td>
-            <button
-              type="button"
-              class="btn btn-secondary"
-              onclick="openAnnouncementDialog('{{ item.title|escapejs }}', '{{ item.summary|default:'No summary provided.'|escapejs }}')"
-            >
-              View
-            </button>
-          </td>
-        </tr>
-        {% empty %}
-        <tr>
-          <td colspan="3" class="empty-cell">No public announcements yet.</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="code-card">
+        <div class="code-card__dots">
+          <span></span><span></span><span></span>
+        </div>
+        <div><span class="code-cm"># binary_search.py — O(log n)</span></div>
+        <div><span class="code-kw">def</span> <span class="code-fn">binary_search</span>(items, target):</div>
+        <div>&nbsp;&nbsp;low, high = 0, len(items) - 1</div>
+        <div>&nbsp;&nbsp;<span class="code-kw">while</span> low &lt;= high:</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;mid = (low + high) // 2</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-kw">if</span> items[mid] == target:</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-kw">return</span> mid</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-kw">if</span> items[mid] &lt; target: low = mid + 1</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-kw">else</span>: high = mid - 1</div>
+        <div>&nbsp;&nbsp;<span class="code-kw">return</span> <span class="code-str">-1</span></div>
+      </div>
+      <div class="floating-tags">
+        <span class="badge badge--accent">Python</span>
+        <span class="badge">Algorithms</span>
+        <span class="badge">Databases</span>
+        <span class="badge">Systems</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. EXPLORE OUR TRACKS -->
+<section class="section section--alt reveal">
+  <div class="container">
+    <div class="section-head section-head--row">
+      <div>
+        <span class="eyebrow">Curated Paths</span>
+        <h2>Explore our <span class="em">tracks</span></h2>
+      </div>
+      <a href="{% url 'curriculum' %}" class="btn btn-text-link">View full curriculum</a>
+    </div>
+
+    <div id="home-tracks-carousel" class="carousel-track" aria-live="polite">
+      <div class="card carousel-card"><div class="skeleton" style="width: 60%;"></div><div class="skeleton" style="width: 90%;"></div></div>
+      <div class="card carousel-card"><div class="skeleton" style="width: 55%;"></div><div class="skeleton" style="width: 85%;"></div></div>
+      <div class="card carousel-card"><div class="skeleton" style="width: 65%;"></div><div class="skeleton" style="width: 80%;"></div></div>
+      <div class="card carousel-card"><div class="skeleton" style="width: 50%;"></div><div class="skeleton" style="width: 88%;"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. TRUST ROW -->
+<section class="section reveal">
+  <div class="container">
+    <div class="trust-grid">
+      <div class="trust-item">
+        <svg class="trust-item__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+        <h3>Structured curriculum</h3>
+        <p class="muted" style="font-size: 0.92rem; margin: 0;">Sequenced tracks that build strong foundations before abstraction.</p>
+      </div>
+      <div class="trust-item">
+        <svg class="trust-item__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <h3>Free to start</h3>
+        <p class="muted" style="font-size: 0.92rem; margin: 0;">Open access to core tracks and announcements for every learner.</p>
+      </div>
+      <div class="trust-item">
+        <svg class="trust-item__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+        </svg>
+        <h3>Progress tracking</h3>
+        <p class="muted" style="font-size: 0.92rem; margin: 0;">Monitor completed topics and profile milestones from your panel.</p>
+      </div>
+      <div class="trust-item">
+        <svg class="trust-item__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <h3>Built by educators</h3>
+        <p class="muted" style="font-size: 0.92rem; margin: 0;">Crafted with clear explanations and practical engineering focus.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. BROWSE BY SUBJECT -->
+<section id="subjects" class="section section--alt reveal">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Disciplines</span>
+      <h2>Browse by <span class="em">subject</span></h2>
+    </div>
+
+    <div class="subject-grid">
+      <a href="{% url 'curriculum' %}" class="subject-tile">
+        <span class="eyebrow">01</span>
+        <h3>Programming</h3>
+        <span class="btn-text-link" style="font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;">Explore</span>
+      </a>
+      <a href="{% url 'curriculum' %}" class="subject-tile">
+        <span class="eyebrow">02</span>
+        <h3>Data Structures</h3>
+        <span class="btn-text-link" style="font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;">Explore</span>
+      </a>
+      <a href="{% url 'curriculum' %}" class="subject-tile">
+        <span class="eyebrow">03</span>
+        <h3>Databases</h3>
+        <span class="btn-text-link" style="font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;">Explore</span>
+      </a>
+      <a href="{% url 'curriculum' %}" class="subject-tile">
+        <span class="eyebrow">04</span>
+        <h3>Networks</h3>
+        <span class="btn-text-link" style="font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;">Explore</span>
+      </a>
+      <a href="{% url 'curriculum' %}" class="subject-tile">
+        <span class="eyebrow">05</span>
+        <h3>Web</h3>
+        <span class="btn-text-link" style="font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;">Explore</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 5. SPLIT PROCESS SECTION -->
+<section id="about" class="section reveal">
+  <div class="container process-grid">
+    <div>
+      <span class="eyebrow">How It Works</span>
+      <h2>Let us <span class="em">guide you</span> through the <span class="em">process</span></h2>
+      <p class="muted">
+        Every track is organized into digestible topics so you always know what to study next without noise or overwhelm.
+      </p>
+      <div style="margin-top: 1.5rem;">
+        <a href="{% url 'curriculum' %}" class="btn btn-primary btn--md">Explore curriculum</a>
+      </div>
+    </div>
+
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-num">01</div>
+        <div>
+          <h3>Pick a track</h3>
+          <p class="muted" style="margin: 0;">Select a Computing Science track matched to your current goals and experience.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">02</div>
+        <div>
+          <h3>Learn topics</h3>
+          <p class="muted" style="margin: 0;">Work through ordered concepts, foundational theory, and practical exercises.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">03</div>
+        <div>
+          <h3>Track progress</h3>
+          <p class="muted" style="margin: 0;">Sign in to your Learning Panel to manage your profile and follow your momentum.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ANNOUNCEMENTS -->
+<section id="announcements" class="section section--alt reveal">
+  <div class="container">
+    <div class="section-head section-head--row">
+      <div>
+        <span class="eyebrow">Updates</span>
+        <h2>Latest <span class="em">announcements</span></h2>
+      </div>
+    </div>
+
+    <div id="announcements-list" class="tracks-grid">
+      {% for item in announcements %}
+      <article class="card card--interactive">
+        <span class="eyebrow">{{ item.created_at|date:"M d, Y" }}</span>
+        <h3>{{ item.title }}</h3>
+        <p class="muted">{{ item.summary|default:"No summary provided."|truncatewords:24 }}</p>
+        <button
+          type="button"
+          class="btn btn-text-link"
+          onclick="openAnnouncementDialog('{{ item.title|escapejs }}', '{{ item.summary|default:'No summary provided.'|escapejs }}')"
+        >
+          Read more
+        </button>
+      </article>
+      {% empty %}
+      <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem;">
+        <h3>No <span class="em">announcements</span> yet</h3>
+        <p class="muted" style="margin: 0;">New curriculum updates and releases will appear here.</p>
+      </div>
+      {% endfor %}
+    </div>
   </div>
 
   {% include "components/dialog.html" with id="announcement-dialog" title="Announcement" %}
+</section>
+
+<!-- 7. FINAL CTA BAND -->
+<section class="section section--dark reveal">
+  <div class="container" style="text-align: center; max-width: 720px;">
+    <span class="eyebrow" style="color: var(--accent);">Begin Today</span>
+    <h2>Ready to start your <span class="em">computing</span> journey?</h2>
+    <p class="muted">
+      Sign in to access your Learning Panel or browse all open Computing Science tracks.
+    </p>
+    <div class="hero-actions" style="justify-content: center;">
+      <a href="{% url 'register' %}" class="btn btn-primary btn--lg" data-track="cta_register">Create account</a>
+      <a href="{% url 'login' %}" class="btn btn-secondary btn--lg">Login</a>
+      <a href="{% url 'curriculum' %}" class="btn btn-secondary btn--lg">Browse curriculum</a>
+    </div>
+  </div>
 </section>
 {% endblock %}
 
@@ -52,5 +245,44 @@
     document.getElementById("announcement-dialog-body").textContent = summary;
     dlg.showModal();
   }
+
+  document.addEventListener("DOMContentLoaded", async function () {
+    const carousel = document.getElementById("home-tracks-carousel");
+    if (!carousel) return;
+
+    try {
+      const data = await ApiHelper.get("/api/curriculum/tracks/");
+      const tracks = (data.results || data || []).slice(0, 5);
+
+      if (!tracks.length) {
+        carousel.innerHTML = `
+          <div class="card" style="width: 100%; text-align: center; padding: 2.5rem;">
+            <h3>No <span class="em">tracks</span> published yet</h3>
+            <p class="muted" style="margin: 0;">Check back soon for new Computing Science tracks.</p>
+          </div>`;
+        return;
+      }
+
+      carousel.innerHTML = tracks
+        .map(function (track) {
+          const count = Array.isArray(track.topics) ? track.topics.length : 0;
+          return `
+            <article class="card card--interactive carousel-card">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                  <span class="badge badge--accent">Track</span>
+                  <span class="muted" style="font-size: 12px;">${count} topics</span>
+                </div>
+                <h3>${UIHelper.escapeHtml(track.title)}</h3>
+                <p class="muted" style="font-size: 0.92rem;">${UIHelper.escapeHtml(track.description || "Structured computing science modules.")}</p>
+              </div>
+              <a href="{% url 'curriculum' %}" class="btn btn-text-link">Explore</a>
+            </article>`;
+        })
+        .join("");
+    } catch (err) {
+      carousel.innerHTML = `<div class="card" style="width: 100%;"><p class="form-error">${UIHelper.escapeHtml(err.message)}</p></div>`;
+    }
+  });
 </script>
 {% endblock %}

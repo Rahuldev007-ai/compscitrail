@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy — CompSciTrail{% endblock %}
+{% block meta_description %}How CompSciTrail handles account data, JWT authentication, and contact inquiries.{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% include "components/breadcrumb.html" with current="Privacy Policy" %}
+
+    <div class="guide-layout">
+      <aside class="guide-toc" aria-label="On this page">
+        <span class="eyebrow">On This Page</span>
+        <ul class="toc-links">
+          <li><a href="#collect">1. Information We Collect</a></li>
+          <li><a href="#use">2. How We Use Data</a></li>
+          <li><a href="#tokens">3. Authentication &amp; Tokens</a></li>
+          <li><a href="#contact-privacy">4. Contact &amp; Removal</a></li>
+        </ul>
+      </aside>
+
+      <article class="guide-body legal-doc">
+        <span class="eyebrow">Last updated: December 2026</span>
+        <h1>Privacy <span class="em">Policy</span></h1>
+
+        <h2 id="collect">1. Information We Collect</h2>
+        <p class="muted">We collect only the account fields you provide (username, email, display name, and bio) and any messages submitted through our Contact form.</p>
+
+        <h2 id="use">2. How We Use Data</h2>
+        <p class="muted">Your data is used solely to operate your Learning Panel, personalize your workspace, and respond to support inquiries. We never sell or share data with ad networks.</p>
+
+        <h2 id="tokens">3. Authentication &amp; Tokens</h2>
+        <p class="muted">Authentication uses JSON Web Tokens (JWT) stored in your browser's localStorage. Logging out clears these tokens immediately.</p>
+
+        <h2 id="contact-privacy">4. Contact &amp; Removal</h2>
+        <p class="muted">To request data export or deletion, write to us through the <a href="{% url 'contact' %}" class="btn-text-link">Contact page</a>.</p>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}
